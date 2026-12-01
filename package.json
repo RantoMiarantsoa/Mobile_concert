@@ -1,0 +1,10 @@
+{
+  "name": "mobile-concert",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix app run dev",
+    "typecheck": "npm --prefix app run typecheck",
+    "build": "npm --prefix app run build",
+    "preview": "npm --prefix app run preview"
+  }
+}
