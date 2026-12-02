@@ -10,7 +10,7 @@
       @annuler="pageAuth = 'connexion'"
       @inscrit="inscriptionTerminee"
     />
-    <CreerEvenement
+    <ConcertInfo
       v-else-if="pageCourante === 'creation'"
       @annuler="pageCourante = 'accueil'"
       @cree="concertCree"
@@ -55,6 +55,7 @@ import {
 } from '@ionic/vue'
 import LoginView from '@/views/Login.vue'
 import SignView from '@/views/Sign.vue'
+import ConcertInfo from '@/views/ConcertInfo.vue'
 import { chargerNomAffiche, deconnecter, suivreAuthentification } from '@/services/api'
 
 const utilisateur = ref<User | null>(null)
@@ -103,8 +104,9 @@ function ouvrirCreation() {
   pageCourante.value = 'creation'
 }
 
-function concertCree() {
+function concertCree(identifiant: string) {
   pageCourante.value = 'accueil'
+  confirmation.value = `Concert créé avec l’identifiant ${identifiant}.`
 }
 
 function inscriptionTerminee(nomAffiche: string) {
