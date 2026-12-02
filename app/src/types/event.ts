@@ -1,5 +1,4 @@
 import type { StatutEvenement } from './status'
-import type { RoleEquipe } from './user'
 
 export interface Lieu {
   nom: string
@@ -28,7 +27,6 @@ export interface DocumentEvenement {
   capacite: number // somme des capacités des zones
   totalBilletsEmis: number // écrit par les fonctions uniquement
   totalEntreesControlees: number // écrit par les fonctions uniquement
-  equipe: Record<string, RoleEquipe> // { uid: 'gestionnaire' | 'contrôleur' }
   instructionsPaiement: InstructionPaiement[]
   creeLe: string
 }

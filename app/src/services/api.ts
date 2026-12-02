@@ -5,10 +5,17 @@ import {
   createUserWithEmailAndPassword,
   type User,
 } from 'firebase/auth'
-import { doc, getDoc, setDoc } from 'firebase/firestore'
+import {
+  doc,
+  getDoc,
+  setDoc,
+} from 'firebase/firestore'
 
 import { auth, db } from '@/firebase/config'
-import type { RoleDemande, UtilisateurApplication } from '@/types'
+import type {
+  RoleDemande,
+  UtilisateurApplication,
+} from '@/types'
 
 export async function connecter(
   adresseCourriel: string,
@@ -63,3 +70,4 @@ export async function inscrire(
   await setDoc(doc(db, 'users', resultat.user.uid), profil)
   return resultat.user
 }
+
