@@ -35,8 +35,6 @@ export interface DocumentEvenement {
 export interface Zone {
   nom: string
   capacite: number
-  billetsVendus: number // écrit par les fonctions uniquement
-  placesReservees: number // écrit par les fonctions uniquement
   couleur: string
   ordre: number
 }
@@ -46,17 +44,10 @@ export interface TypeBillet {
   nom: string
   prix: string // en ariary
   quantite: number // stock total du type
-  billetsVendus: number // écrit par les fonctions uniquement
-  placesReservees: number // écrit par les fonctions uniquement
   idZone: string
   debutVente: string
   finVente: string
   limiteParCommande: number
 }
 
-// Places disponibles = minimum du stock du type et de la capacité de la zone
-export function placesDisponibles(type: TypeBillet, zone: Zone): number {
-  const billetsRestants = type.quantite - type.billetsVendus - type.placesReservees
-  const placesRestantes = zone.capacite - zone.billetsVendus - zone.placesReservees
-  return Math.max(0, Math.min(billetsRestants, placesRestantes))
-}
+
