@@ -1,7 +1,6 @@
 // Valeurs de statut, définies une seule fois pour tout le projet.
 
 export const STATUTS_EVENEMENT = [
-  'brouillon',
   'publié',
   'annulé',
   'terminé',
@@ -9,7 +8,7 @@ export const STATUTS_EVENEMENT = [
 export type StatutEvenement = (typeof STATUTS_EVENEMENT)[number]
 
 export const STATUTS_COMMANDE = [
-  'paiement_en_attente',
+  'reservé',
   'validation_en_attente',
   'payée',
   'rejetée',
@@ -25,7 +24,7 @@ export const TRANSITIONS_EVENEMENT: Record<
   StatutEvenement,
   StatutEvenement[]
 > = {
-  brouillon: ['publié', 'annulé'],
+
   'publié': ['terminé', 'annulé'],
   'annulé': [],
   'terminé': [],
@@ -35,7 +34,7 @@ export const TRANSITIONS_COMMANDE: Record<
   StatutCommande,
   StatutCommande[]
 > = {
-  paiement_en_attente: ['validation_en_attente', 'expirée'],
+  'reservé': ['validation_en_attente', 'expirée'],
   validation_en_attente: ['payée', 'rejetée', 'expirée'],
   'payée': [],
   'rejetée': [],

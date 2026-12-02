@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import { IonicVue } from '@ionic/vue'
 import App from './App.vue'
-import './firebase'
+import './firebase/config.ts'
 
 import '@ionic/vue/css/core.css'
 import '@ionic/vue/css/normalize.css'

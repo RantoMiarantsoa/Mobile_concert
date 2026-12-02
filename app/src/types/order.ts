@@ -1,25 +1,25 @@
-import type { Timestamp } from 'firebase/firestore'
+
 import type { StatutCommande } from './status'
 import type { OperateurPaiement } from './event'
 
 export interface LigneCommande {
-  typeId: string
-  zoneId: string
-  qty: number
-  unitPrice: number
+  idTypeBillet: string
+  idZone: string
+  quantite: number
+  prixUnitaire: number
 }
 
 // orders/{orderId}
 export interface Commande {
-  userId: string
-  eventId: string
-  organizerId: string // copié du concert
-  items: LigneCommande[]
-  total: number
-  paymentMethod: OperateurPaiement | null // renseigné à la saisie de la référence
-  paymentRef: string | null
-  status: StatutCommande
-  rejectReason?: string
-  expiresAt: Timestamp
-  createdAt: Timestamp
+  idUtilisateur: string
+  idEvenement: string
+  idOrganisateur: string // copié du concert
+  lignes: LigneCommande[]
+  montantTotal: number
+  modePaiement: OperateurPaiement | null // renseigné à la saisie de la référence
+  referencePaiement: string | null
+  statut: StatutCommande
+  motifRejet?: string
+  expireLe: string
+  creeLe: string
 }
