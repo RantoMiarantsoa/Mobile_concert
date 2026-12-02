@@ -83,16 +83,15 @@ But : un organisateur crée un concert, et un participant peut commander sans su
 
 [] Écran « Mes événements » (liste des concerts de l'organisateur)
 [x] Formulaire du concert : titre, genre, lieu (nom, ville), date, ouverture des portes, heure de début
-[] Ajout dynamique des zones (nom, capacité, couleur) ; zone « Général » créée par défaut si aucune
-[] Ajout dynamique des types de billets (nom, prix, quantité, zone, limite par commande, dates de vente)
+[x] Ajout dynamique des zones (nom, capacité, couleur) ; zone « Général » créée par défaut si aucune
+[x] Ajout dynamique des types de billets (nom, prix, quantité, zone, limite par commande, dates de vente)
 [] Saisie des instructions de paiement (opérateur, numéro, titulaire)
 [] Validations :
-[] au moins une zone
-[] capacité supérieure à 0
-[] chaque type de billet rattaché à une zone
-[] quantités cohérentes avec la capacité
-[] Création via creerConcert (un writeBatch : concert, zones et types créés ensemble ou pas du tout)
-[] Statut brouillon puis bouton Publier (publierConcert, refusé par les règles sans le claim organisateur)
+[x] au moins une zone
+[x] capacité supérieure à 0
+[x] chaque type de billet rattaché à une zone
+[x] quantités cohérentes avec la capacité
+[x] Création via creerConcert (un writeBatch : concert, zones et types créés ensemble ou pas du tout)
 [] Affiche (sans Storage) :
 [] sélection depuis la galerie (@capacitor/camera)
 [] compression avant enregistrement (moins de 200 Ko)

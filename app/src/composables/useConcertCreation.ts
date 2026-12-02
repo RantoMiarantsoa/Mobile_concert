@@ -11,7 +11,8 @@ const nomLieu = ref('')
 const ville = ref('')
 const ouverturePortes = ref('')
 const debut = ref('')
-
+const urlAffiche = ref('')
+const fichierAffiche = ref<File | null>(null)
 const zones = ref<Record<string, Zone>>({})
 const typesBillet = ref<TypeBillet[]>([])
 const instructionsPaiement = ref<InstructionPaiement[]>([])
@@ -25,6 +26,7 @@ interface DonneesConcert {
   ville: string
   ouverturePortes: string
   debut: string
+  urlAffiche:string
   zones: Record<string, Zone>
   typesBillet: TypeBillet[]
   instructionsPaiement: InstructionPaiement[]
@@ -47,6 +49,7 @@ function estConcert(x: unknown): x is DonneesConcert {
     typeof donnees.ouverturePortes === 'string' &&
     typeof donnees.debut === 'string' &&
     typeof donnees.zones === 'object' &&
+    typeof donnees.urlAffiche ==='string'&&
     donnees.zones !== null &&
     Array.isArray(donnees.typesBillet) &&
     Array.isArray(donnees.instructionsPaiement)
@@ -75,6 +78,7 @@ export async function restaurerConcert(): Promise<void> {
   zones.value = concertEnCours.zones
   typesBillet.value = concertEnCours.typesBillet
   instructionsPaiement.value = concertEnCours.instructionsPaiement
+  urlAffiche.value = concertEnCours.urlAffiche
 
   // 5. Sauvegarder automatiquement les modifications
   watch(
@@ -88,7 +92,8 @@ export async function restaurerConcert(): Promise<void> {
       debut,
       zones,
       typesBillet,
-      instructionsPaiement
+      instructionsPaiement,
+      urlAffiche
     ],
     async () => {
       await ecrire('concert', {
@@ -101,7 +106,8 @@ export async function restaurerConcert(): Promise<void> {
         debut: debut.value,
         zones: zones.value,
         typesBillet: typesBillet.value,
-        instructionsPaiement: instructionsPaiement.value
+        instructionsPaiement: instructionsPaiement.value,
+        urlAffiche:urlAffiche.value
       })
     },
     { deep: true }
@@ -120,7 +126,8 @@ export async function reinitialiserConcert(): Promise<void> {
   zones.value = {}
   typesBillet.value = []
   instructionsPaiement.value = []
-
+urlAffiche.value = ''
+fichierAffiche.value = null
   await ecrire('concert', null)
 }
 
@@ -136,6 +143,8 @@ export function useConcertCreation() {
     debut,
     zones,
     typesBillet,
-    instructionsPaiement
+    instructionsPaiement,
+    urlAffiche,
+    fichierAffiche
   }
 }

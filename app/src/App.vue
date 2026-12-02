@@ -10,11 +10,7 @@
       @annuler="pageAuth = 'connexion'"
       @inscrit="inscriptionTerminee"
     />
-    <ConcertInfo
-      v-else-if="pageCourante === 'creation'"
-      @annuler="pageCourante = 'accueil'"
-      @cree="concertCree"
-    />
+    <ion-router-outlet v-else-if="pageCourante === 'creation'" />
     <template v-else>
       <ion-header>
         <ion-toolbar color="primary">
@@ -50,14 +46,16 @@ import {
   IonContent,
   IonHeader,
   IonProgressBar,
+  IonRouterOutlet,
   IonTitle,
   IonToolbar,
 } from '@ionic/vue'
 import LoginView from '@/views/Login.vue'
 import SignView from '@/views/Sign.vue'
-import ConcertInfo from '@/views/ConcertInfo.vue'
+import { useRouter } from 'vue-router'
 import { chargerNomAffiche, deconnecter, suivreAuthentification } from '@/services/api'
 
+const router = useRouter()
 const utilisateur = ref<User | null>(null)
 const chargement = ref(true)
 const erreur = ref('')
@@ -102,11 +100,7 @@ onUnmounted(() => arreterSuivi?.())
 function ouvrirCreation() {
   confirmation.value = ''
   pageCourante.value = 'creation'
-}
-
-function concertCree(identifiant: string) {
-  pageCourante.value = 'accueil'
-  confirmation.value = `Concert créé avec l’identifiant ${identifiant}.`
+  void router.push('/concert/concertInsert')
 }
 
 function inscriptionTerminee(nomAffiche: string) {

@@ -2,7 +2,9 @@
 import { db,auth } from '@/firebase/config';
 import { AvecIdentifiant, DocumentEvenement, TypeBillet, Zone } from '@/types';
 import { User } from 'firebase/auth';
-import { collection, doc, FirestoreDataConverter, getDocs, writeBatch } from 'firebase/firestore';
+import { collection, doc, FirestoreDataConverter, getDoc, getDocs, writeBatch } from 'firebase/firestore';
+import { updateDoc } from 'firebase/firestore'
+import { envoyerImage } from '@/services/cloudinary'
 export async function getAll<T extends object>(
   collectionName: string,
   converter: FirestoreDataConverter<AvecIdentifiant<T>>
@@ -22,11 +24,11 @@ async function verifierOrganisateur(): Promise<User> {
     throw new Error('Connectez-vous avant de créer un concert.')
   }
 
-  const jeton = await utilisateur.getIdTokenResult()
+  const profil = await getDoc(doc(db, 'users', utilisateur.uid))
 
-  if (jeton.claims.role !== 'organisateur') {
+  if (profil.data()?.roleDemande !== 'organisateur') {
     throw new Error(
-      'La création est réservée aux comptes ayant le rôle organisateur.',
+      'La création est réservée aux comptes inscrits comme organisateur.',
     )
   }
 
@@ -218,4 +220,21 @@ export async function creerConcert(
   validerTypesBillets(typesBillet, capacites)
 
   return enregistrerConcert(evenement, zones, typesBillet, utilisateur)
+}
+
+export async function ajouterAfficheConcert(
+  identifiantConcert: string,
+  fichier: File,
+): Promise<string> {
+  const utilisateur = await verifierOrganisateur()
+  const evenementRef = doc(db, 'events', identifiantConcert)
+  const evenement = await getDoc(evenementRef)
+
+  if (!evenement.exists() || evenement.data().organisateurId !== utilisateur.uid) {
+    throw new Error('Concert introuvable ou accès refusé pour son affiche.')
+  }
+
+  const urlAffiche = await envoyerImage(fichier)
+  await updateDoc(evenementRef, { urlAffiche })
+  return urlAffiche
 }
