@@ -5,6 +5,12 @@
     "dev": "npm --prefix app run dev",
     "typecheck": "npm --prefix app run typecheck",
     "build": "npm --prefix app run build",
-    "preview": "npm --prefix app run preview"
+    "preview": "npm --prefix app run preview",
+    "emulators": "npm --prefix functions run build && firebase emulators:start --project demo-mobile-concert",
+    "seed": "npm --prefix functions run seed",
+    "functions:build": "npm --prefix functions run build"
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.37.0"
   }
 }

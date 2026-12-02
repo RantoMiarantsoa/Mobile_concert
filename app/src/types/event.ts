@@ -47,7 +47,7 @@ export interface Zone {
 // events/{eventId}/ticketTypes/{typeId}
 export interface TypeBillet {
   name: string
-  price: string // en Ariary
+  price: number // en Ariary
   quantity: number // stock total du type
   sold: number // écrit par les fonctions uniquement
   reserved: number // écrit par les fonctions uniquement

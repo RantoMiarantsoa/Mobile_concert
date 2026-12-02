@@ -15,7 +15,7 @@ export interface Billet {
   usedBy?: string // uid du contrôleur
 }
 
-export type ResultatScan = 'ok' | 'already_used' | 'invalid' | 'wrong_event'
+export type ResultatScan = 'ok' | 'already_used' | 'invalid' | 'wrong_event' | 'wrong_zone'
 
 // events/{eventId}/scanLogs/{logId}
 export interface JournalScan {

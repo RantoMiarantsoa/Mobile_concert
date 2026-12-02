@@ -32,32 +32,32 @@ Livraison cible : **jeudi 3 au soir** · Vendredi 4 = marge de sécurité et bon
 ### Ensemble (matin, environ 1 h 30)
 - [ ] Brainstorming : confirmer le périmètre et la répartition
 - [ ] Créer le dépôt Git, les branches et les conventions (une branche par fonctionnalité)
-- [ ] Définir le **modèle figé** : `events`, `zones`, `ticketTypes`, `orders`, `tickets`, `scanLogs` (voir cahier des charges, section 8)
-- [ ] Écrire les types TypeScript et les converters Firestore (`types/event.ts`, `ticket.ts`, `order.ts`, `firebase/converters.ts`)
+- [x] Définir le **modèle figé** : `events`, `zones`, `ticketTypes`, `orders`, `tickets`, `scanLogs` (voir cahier des charges, section 8)
+- [x] Écrire les types TypeScript et les converters Firestore (`types/event.ts`, `ticket.ts`, `order.ts`, `firebase/converters.ts`)
 
 ### Personne A
-- [ ] Projet Vue 3 + Ionic + Capacitor + TypeScript + Pinia, build Android qui tourne
-- [ ] Authentification email et mot de passe (inscription, connexion, mot de passe oublié)
-- [ ] Profil minimal (nom, téléphone)
-- [ ] Routeur avec gardes par rôle (`useRole`)
-- [ ] Squelette des vues : `participant/`, `organizer/`, `staff/`
-- [ ] Navigation de base selon le rôle
+- [ ] Projet Vue 3 + Ionic + Capacitor + TypeScript + Pinia, build Android qui tourne (build Web et projet Android prêts; APK bloqué par SDK Android absent)
+- [x] Authentification email et mot de passe (inscription, connexion, mot de passe oublié; comptes test vérifiés sur Auth Emulator)
+- [x] Profil minimal (nom, téléphone)
+- [x] Routeur avec gardes par rôle (`useRole`)
+- [x] Squelette des vues : `participant/`, `organizer/`, `staff/`
+- [x] Navigation de base selon le rôle
 
 ### Personne B
-- [ ] Projet Firebase : Auth, Firestore, Functions, Storage
-- [ ] Émulateurs configurés (Emulator Suite)
-- [ ] Projet `functions/` en TypeScript
-- [ ] **Script de rôles** : poser les custom claims (organisateur, contrôleur, participant de test)
-- [ ] **Script de seed** : 1 concert, 2 zones (Fosse, VIP), types de billets (plan B et données de test)
-- [ ] Règles Firestore de base :
-  - [ ] lecture publique des concerts publiés uniquement
-  - [ ] écriture des concerts réservée à l'organisateur propriétaire
-  - [ ] aucune écriture client sur `orders`, `tickets`, `sold`, `reserved`
-- [ ] Premiers tests des règles avec l'Emulator
+- [x] Projet Firebase local de démo : Auth, Firestore, Functions, Storage (pas de projet cloud de production configuré)
+- [x] Configuration Emulator Suite prête et démarrée (`firebase.json`, `.firebaserc`; JDK 21)
+- [x] Projet `functions/` en TypeScript
+- [x] **Script de rôles** : poser les custom claims (organisateur, contrôleur, participant de test), vérifié sur l’émulateur
+- [x] **Script de seed** : 1 concert, 2 zones (Fosse, VIP), types de billets, exécuté sur l’émulateur
+- [x] Règles Firestore de base :
+  - [x] lecture publique des concerts publiés uniquement
+  - [x] écriture des concerts réservée à l'organisateur propriétaire
+  - [x] aucune écriture client sur `orders`, `tickets`, `sold`, `reserved`
+- [x] Premiers tests des règles avec l'Emulator (4 tests passent)
 
 ### Fini quand
-- [ ] Les deux personnes se connectent sur un vrai téléphone et voient l'écran de leur rôle
-- [ ] Le seed s'exécute et le concert de test existe dans l'émulateur
+- [ ] Les deux personnes se connectent sur un vrai téléphone et voient l'écran de leur rôle (à faire sur appareil réel)
+- [x] Le seed s'exécute et le concert de test existe dans l'émulateur
 
 ---
 
