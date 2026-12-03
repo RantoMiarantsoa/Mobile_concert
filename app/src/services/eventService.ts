@@ -2,7 +2,7 @@
 import { db,auth } from '@/firebase/config';
 import { AvecIdentifiant, DocumentEvenement, TypeBillet, Zone } from '@/types';
 import { User } from 'firebase/auth';
-import { collection, doc, FirestoreDataConverter, getDoc, getDocs, writeBatch } from 'firebase/firestore';
+import { collection, doc, FirestoreDataConverter, getDoc, getDocs, Timestamp, writeBatch } from 'firebase/firestore';
 import { updateDoc } from 'firebase/firestore'
 import { envoyerImage } from '@/services/cloudinary'
 export async function getAll<T extends object>(
@@ -177,7 +177,23 @@ async function enregistrerConcert(
 
   const lot = writeBatch(db)
 
-  lot.set(evenementRef, documentEvenement)
+  lot.set(evenementRef, {
+    ...documentEvenement,
+    organizerId: documentEvenement.organisateurId,
+    title: documentEvenement.titre,
+    posterUrl: documentEvenement.urlAffiche,
+    venue: {
+      name: documentEvenement.lieu.nom,
+      city: documentEvenement.lieu.ville,
+    },
+    doorsAt: Timestamp.fromDate(new Date(documentEvenement.ouverturePortes)),
+    startsAt: Timestamp.fromDate(new Date(documentEvenement.debut)),
+    status: documentEvenement.statut,
+    capacity: documentEvenement.capacite,
+    paymentInstructions: [],
+    totalIssued: 0,
+    totalCheckedIn: 0,
+  })
 
   for (const [idZone, zone] of Object.entries(zones)) {
     lot.set(
@@ -186,6 +202,12 @@ async function enregistrerConcert(
         ...zone,
         billetsVendus: 0,
         placesReservees: 0,
+        name: zone.nom,
+        capacity: zone.capacite,
+        color: zone.couleur,
+        order: zone.ordre,
+        sold: 0,
+        reserved: 0,
       },
     )
   }
@@ -199,6 +221,15 @@ async function enregistrerConcert(
       ...type,
       billetsVendus: 0,
       placesReservees: 0,
+      name: type.nom,
+      price: Number(type.prix),
+      quantity: type.quantite,
+      zoneId: type.idZone,
+      saleStart: Timestamp.fromDate(new Date(type.debutVente)),
+      saleEnd: Timestamp.fromDate(new Date(type.finVente)),
+      maxPerOrder: type.limiteParCommande,
+      sold: 0,
+      reserved: 0,
     })
   }
 
@@ -233,6 +264,6 @@ export async function ajouterAfficheConcert(
   }
 
   const urlAffiche = await envoyerImage(fichier)
-  await updateDoc(evenementRef, { urlAffiche })
+  await updateDoc(evenementRef, { urlAffiche, posterUrl: urlAffiche })
   return urlAffiche
 }

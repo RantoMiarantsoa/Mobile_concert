@@ -8,11 +8,11 @@
       <template v-else>
         <p>Les billets déjà synchronisés restent accessibles hors connexion.</p>
         <ion-card v-for="(group, eventId) in groupedTickets" :key="eventId">
-          <ion-card-header><ion-card-title>{{ group[0].eventTitle }}</ion-card-title><ion-card-subtitle>{{ formatDate(group[0].eventStartsAt.toDate()) }}</ion-card-subtitle></ion-card-header>
+          <ion-card-header><ion-card-title>{{ group[0].titreEvenement ?? 'Concert' }}</ion-card-title><ion-card-subtitle>{{ formatDate(group[0].debutEvenement) }}</ion-card-subtitle></ion-card-header>
           <ion-list>
             <ion-item v-for="ticket in group" :key="ticket.id" :router-link="`/participant/tickets/${ticket.id}`" detail>
-              <ion-label><h2>{{ ticket.zoneName }}</h2><p>{{ ticket.ticketTypeName }} · {{ statusLabel(ticket.status) }}</p></ion-label>
-              <ion-badge :color="ticket.status === 'valide' ? 'success' : ticket.status === 'utilisé' ? 'warning' : 'medium'">{{ statusLabel(ticket.status) }}</ion-badge>
+              <ion-label><h2>{{ ticket.nomZone }}</h2><p>{{ ticket.nomTypeBillet ?? 'Billet' }} · {{ statusLabel(ticket.statut) }}</p></ion-label>
+              <ion-badge :color="ticket.statut === 'valide' ? 'success' : ticket.statut === 'utilisé' ? 'warning' : 'medium'">{{ statusLabel(ticket.statut) }}</ion-badge>
             </ion-item>
           </ion-list>
         </ion-card>
@@ -32,11 +32,13 @@ const tickets = ref<Array<AvecIdentifiant<Billet>>>([])
 const loading = ref(true)
 const error = ref('')
 const groupedTickets = computed(() => tickets.value.reduce<Record<string, Array<AvecIdentifiant<Billet>>>>((groups, ticket) => {
-  ;(groups[ticket.eventId] ??= []).push(ticket)
+  ;(groups[ticket.idEvenement] ??= []).push(ticket)
   return groups
 }, {}))
 const statusLabel = (status: string) => ({ valide: 'Valide', utilisé: 'Déjà utilisé', annulé: 'Annulé' })[status] ?? status
-const formatDate = (date: Date) => date.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
+const formatDate = (iso?: string) => iso
+  ? new Date(iso).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
+  : 'Date inconnue'
 
 async function load() {
   loading.value = true

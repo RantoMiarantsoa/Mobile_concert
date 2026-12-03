@@ -24,10 +24,10 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { IonButton, IonContent, IonHeader, IonInput, IonItem, IonPage, IonText, IonTitle, IonToolbar } from '@ionic/vue'
-import { useAuthStore } from '@/stores/auth'
-import { homeForRole } from '@/router'
+import { useAuth } from '@/composables/useAuth'
+import { homeForRole } from '@/composables/useRole'
 
-const authStore = useAuthStore()
+const auth = useAuth()
 const router = useRouter()
 const route = useRoute()
 const email = ref('')
@@ -39,8 +39,8 @@ async function submit() {
   busy.value = true
   error.value = ''
   try {
-    await authStore.login(email.value, password.value)
-    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : homeForRole(authStore.role)
+    await auth.login(email.value, password.value)
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : homeForRole(auth.role.value)
     await router.replace(redirect)
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Connexion impossible.'

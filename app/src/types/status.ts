@@ -9,6 +9,7 @@ export type StatutEvenement = (typeof STATUTS_EVENEMENT)[number]
 
 export const STATUTS_COMMANDE = [
   'reservé',
+  'paiement_en_attente',
   'validation_en_attente',
   'payée',
   'rejetée',
@@ -35,6 +36,7 @@ export const TRANSITIONS_COMMANDE: Record<
   StatutCommande[]
 > = {
   'reservé': ['validation_en_attente', 'expirée'],
+  'paiement_en_attente': ['validation_en_attente', 'expirée'],
   validation_en_attente: ['payée', 'rejetée', 'expirée'],
   'payée': [],
   'rejetée': [],

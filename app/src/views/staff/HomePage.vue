@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue'
-import { useAuthStore } from '@/stores/auth'
-const authStore = useAuthStore()
-const name = computed(() => authStore.profile?.displayName || authStore.user?.displayName || '')
+import { useAuth } from '@/composables/useAuth'
+const auth = useAuth()
+const name = computed(() => auth.profile.value?.nomAffiche || auth.user.value?.displayName || '')
 </script>

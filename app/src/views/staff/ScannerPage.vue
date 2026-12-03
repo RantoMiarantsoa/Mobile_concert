@@ -32,8 +32,8 @@
       <ion-list v-if="logs.length">
         <ion-list-header><ion-label>Derniers scans</ion-label></ion-list-header>
         <ion-item v-for="log in logs" :key="log.id">
-          <ion-label><h2>{{ scanLabel(log.result) }}</h2><p>{{ log.at.toDate().toLocaleString('fr-FR') }} · {{ log.ticketId }}</p></ion-label>
-          <ion-badge :color="log.result === 'ok' ? 'success' : log.result === 'already_used' || log.result === 'wrong_zone' ? 'warning' : 'danger'">{{ log.result }}</ion-badge>
+          <ion-label><h2>{{ scanLabel(log.resultat) }}</h2><p>{{ new Date(log.date).toLocaleString('fr-FR') }} · {{ log.idBillet }}</p></ion-label>
+          <ion-badge :color="log.resultat === 'valide' ? 'success' : log.resultat === 'déjà_utilisé' || log.resultat === 'mauvaise_zone' ? 'warning' : 'danger'">{{ scanLabel(log.resultat) }}</ion-badge>
         </ion-item>
       </ion-list>
     </ion-content>
@@ -70,7 +70,13 @@ const resultMessage = computed(() => result.value?.result === 'already_used' && 
   ? `Premier passage à ${new Date(result.value.usedAt).toLocaleString('fr-FR')}.`
   : result.value?.result === 'wrong_zone' ? `Zone attendue : ${result.value.expectedZoneId ?? 'voir le billet'}.`
     : result.value?.result === 'ok' ? 'Entrée enregistrée.' : 'Ne laisse pas entrer avec ce billet.')
-const scanLabel = (status: string) => ({ ok: 'Entrée acceptée', already_used: 'Déjà utilisé', invalid: 'Invalide', wrong_event: 'Autre concert', wrong_zone: 'Mauvaise zone' })[status] ?? status
+const scanLabel = (status: string) => ({
+  valide: 'Entrée acceptée',
+  'déjà_utilisé': 'Déjà utilisé',
+  invalide: 'Invalide',
+  'événement_incorrect': 'Autre concert',
+  'mauvaise_zone': 'Mauvaise zone',
+})[status] ?? status
 
 onMounted(async () => {
   try {

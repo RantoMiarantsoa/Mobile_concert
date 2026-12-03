@@ -11,6 +11,9 @@ export interface Billet {
   nomZone: string // copié pour l'affichage
   jetonQR: string // `${ticketId}.${signature}`
   statut: StatutBillet
+  titreEvenement?: string
+  debutEvenement?: string
+  nomTypeBillet?: string
   utiliseLe?: string
   utilisePar?: string // uid du contrôleur
 }
@@ -20,6 +23,7 @@ export type ResultatScan =
   | 'déjà_utilisé'
   | 'invalide'
   | 'événement_incorrect'
+  | 'mauvaise_zone'
 
 // events/{eventId}/scanLogs/{logId}
 export interface JournalScan {

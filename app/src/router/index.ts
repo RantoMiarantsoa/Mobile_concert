@@ -1,12 +1,8 @@
-import {
-  createRouter,
-  createWebHistory,
-  type RouteRecordRaw,
-} from 'vue-router'
-import type { Pinia } from 'pinia'
+import { createRouter, createWebHistory } from '@ionic/vue-router'
+import type { RouteRecordRaw } from 'vue-router'
 import type { RoleGlobal } from '@/types'
-import { useAuthStore } from '@/stores/auth'
-import { useRole } from '@/composables/useRole'
+import { useAuth } from '@/composables/useAuth'
+import { homeForRole, useRole } from '@/composables/useRole'
 
 import LoginPage from '@/views/auth/LoginPage.vue'
 import RegisterPage from '@/views/auth/RegisterPage.vue'
@@ -23,89 +19,87 @@ declare module 'vue-router' {
   }
 }
 
-export function homeForRole(role: RoleGlobal): string {
-  if (role === 'organizer' || role === 'admin') return '/organizer'
-  if (role === 'scanner') return '/staff'
-  return '/participant'
-}
+const participantRoles: RoleGlobal[] = ['participant', 'organisateur', 'admin', 'scanner']
+const organizerRoles: RoleGlobal[] = ['organisateur', 'admin']
 
 const routes: RouteRecordRaw[] = [
-  { path: '/', redirect: '/participant' },
+  { path: '/', redirect: '/login' },
   { path: '/login', component: LoginPage, meta: { guestOnly: true } },
   { path: '/register', component: RegisterPage, meta: { guestOnly: true } },
   { path: '/forgot-password', component: ForgotPasswordPage, meta: { guestOnly: true } },
   {
     path: '/participant',
     component: ParticipantHomePage,
-    meta: { requiresAuth: true, roles: ['participant', 'organizer', 'admin', 'scanner'] },
+    meta: { requiresAuth: true, roles: participantRoles },
   },
   {
     path: '/participant/events/:eventId',
     component: () => import('@/views/participant/ConcertPage.vue'),
-    meta: { requiresAuth: true, roles: ['participant', 'organizer', 'admin', 'scanner'] },
+    meta: { requiresAuth: true, roles: participantRoles },
   },
-  { path: '/participant/orders/:orderId/payment', component: () => import('@/views/participant/PaymentPage.vue'), meta: { requiresAuth: true, roles: ['participant', 'organizer', 'admin', 'scanner'] } },
-  { path: '/participant/tickets', component: () => import('@/views/participant/MyTicketsPage.vue'), meta: { requiresAuth: true, roles: ['participant', 'organizer', 'admin', 'scanner'] } },
-  { path: '/participant/tickets/:ticketId', component: () => import('@/views/participant/TicketPage.vue'), meta: { requiresAuth: true, roles: ['participant', 'organizer', 'admin', 'scanner'] } },
+  {
+    path: '/participant/orders/:orderId/payment',
+    component: () => import('@/views/participant/PaymentPage.vue'),
+    meta: { requiresAuth: true, roles: participantRoles },
+  },
+  {
+    path: '/participant/tickets',
+    component: () => import('@/views/participant/MyTicketsPage.vue'),
+    meta: { requiresAuth: true, roles: participantRoles },
+  },
+  {
+    path: '/participant/tickets/:ticketId',
+    component: () => import('@/views/participant/TicketPage.vue'),
+    meta: { requiresAuth: true, roles: participantRoles },
+  },
   {
     path: '/organizer',
     component: OrganizerHomePage,
-    meta: { requiresAuth: true, roles: ['organizer', 'admin'] },
+    meta: { requiresAuth: true, roles: organizerRoles },
   },
   {
     path: '/staff',
     component: () => import('@/views/staff/ScannerPage.vue'),
-    meta: { requiresAuth: true, roles: ['scanner', 'organizer', 'admin'] },
+    meta: { requiresAuth: true, roles: ['scanner', 'organisateur', 'admin'] },
   },
   { path: '/profile', component: ProfilePage, meta: { requiresAuth: true } },
-  { path: '/:pathMatch(.*)*', redirect: '/' },
-]
-
-export function createAppRouter(pinia: Pinia) {
-  const router = createRouter({ history: createWebHistory(), routes })
-
-  router.beforeEach(async (to) => {
-    const authStore = useAuthStore(pinia)
-    await authStore.initialize()
-    const roleAccess = useRole(pinia)
-
-    if (to.meta.guestOnly && authStore.user) return homeForRole(authStore.role)
-    if (to.meta.requiresAuth && !authStore.user) {
-      return { path: '/login', query: { redirect: to.fullPath } }
-    }
-    if (to.meta.roles && !roleAccess.canAccess(to.meta.roles)) {
-      return homeForRole(authStore.role)
-    }
-    return true
-  })
-
-  return router
-}
-import { createRouter, createWebHistory } from '@ionic/vue-router'
-import type { RouteRecordRaw } from 'vue-router'
-
-const routes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    redirect: '/concert/concertInsert'
-  },
   {
     path: '/concert/concertInsert',
-    component: () => import('@/views/ConcertInfo.vue')
+    component: () => import('@/views/ConcertInfo.vue'),
+    meta: { requiresAuth: true, roles: organizerRoles },
   },
   {
     path: '/concert/zones',
-    component: () => import('@/views/ConcertZone.vue')
+    component: () => import('@/views/ConcertZone.vue'),
+    meta: { requiresAuth: true, roles: organizerRoles },
   },
   {
-    path:'/concert/typeBillet',
-    component: () => import('@/views/Billet.vue')
-  }
+    path: '/concert/typeBillet',
+    component: () => import('@/views/Billet.vue'),
+    meta: { requiresAuth: true, roles: organizerRoles },
+  },
+  { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes
+  routes,
 })
 
+router.beforeEach(async (to) => {
+  const auth = useAuth()
+  await auth.initialize()
+  const roleAccess = useRole()
+
+  if (to.meta.guestOnly && auth.user.value) return homeForRole(auth.role.value)
+  if (to.meta.requiresAuth && !auth.user.value) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.roles && !roleAccess.canAccess(to.meta.roles)) {
+    return homeForRole(auth.role.value)
+  }
+  return true
+})
+
+export { homeForRole }
 export default router

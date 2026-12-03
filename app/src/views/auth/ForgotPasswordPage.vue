@@ -17,9 +17,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { IonButton, IonContent, IonHeader, IonInput, IonItem, IonPage, IonText, IonTitle, IonToolbar } from '@ionic/vue'
-import { useAuthStore } from '@/stores/auth'
+import { useAuth } from '@/composables/useAuth'
 
-const authStore = useAuthStore()
+const auth = useAuth()
 const email = ref('')
 const message = ref('')
 const error = ref(false)
@@ -30,7 +30,7 @@ async function submit() {
   error.value = false
   message.value = ''
   try {
-    await authStore.resetPassword(email.value)
+    await auth.resetPassword(email.value)
     message.value = 'Si ce compte existe, un e-mail de réinitialisation va être envoyé.'
   } catch {
     error.value = true

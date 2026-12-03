@@ -1,16 +1,20 @@
 import { computed } from 'vue'
-import type { Pinia } from 'pinia'
 import type { RoleGlobal } from '@/types'
-import { useAuthStore } from '@/stores/auth'
+import { useAuth } from '@/composables/useAuth'
 
-export function useRole(pinia?: Pinia) {
-  const authStore = useAuthStore(pinia)
-  const role = computed(() => authStore.role)
+export function homeForRole(role: RoleGlobal): string {
+  if (role === 'organisateur' || role === 'admin') return '/organizer'
+  if (role === 'scanner') return '/staff'
+  return '/participant'
+}
+
+export function useRole() {
+  const { role } = useAuth()
 
   return {
-    role,
+    role: computed(() => role.value),
     isParticipant: computed(() => role.value === 'participant'),
-    isOrganizer: computed(() => role.value === 'organizer' || role.value === 'admin'),
+    isOrganizer: computed(() => role.value === 'organisateur' || role.value === 'admin'),
     isScanner: computed(() => role.value === 'scanner'),
     canAccess: (allowedRoles: RoleGlobal[]) => allowedRoles.includes(role.value),
   }

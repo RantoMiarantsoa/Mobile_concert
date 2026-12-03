@@ -8,10 +8,10 @@
       <ion-card v-else-if="error"><ion-card-content>{{ error }} <ion-button fill="clear" @click="loadEvents">Réessayer</ion-button></ion-card-content></ion-card>
       <ion-card v-else-if="events.length === 0"><ion-card-content>Aucun concert publié à venir pour le moment.</ion-card-content></ion-card>
       <ion-card v-for="event in events" :key="event.id" class="event-card">
-        <img v-if="event.posterUrl" :src="event.posterUrl" :alt="`Affiche de ${event.title}`" />
-        <ion-card-header><ion-card-subtitle>{{ event.genre }} · {{ event.venue.city }}</ion-card-subtitle><ion-card-title>{{ event.title }}</ion-card-title></ion-card-header>
+        <img v-if="event.urlAffiche" :src="event.urlAffiche" :alt="`Affiche de ${event.titre}`" />
+        <ion-card-header><ion-card-subtitle>{{ event.genre }} · {{ event.lieu.ville }}</ion-card-subtitle><ion-card-title>{{ event.titre }}</ion-card-title></ion-card-header>
         <ion-card-content>
-          <p>{{ event.venue.name }} · {{ formatWhen(event.startsAt.toDate()) }}</p>
+          <p>{{ event.lieu.nom }} · {{ formatWhen(new Date(event.debut)) }}</p>
           <ion-button :router-link="`/participant/events/${event.id}`">Voir les billets</ion-button>
         </ion-card-content>
       </ion-card>
@@ -26,12 +26,12 @@
 import { computed, onMounted, ref } from 'vue'
 import { IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonContent, IonHeader, IonPage, IonSpinner, IonTitle, IonToolbar } from '@ionic/vue'
 import type { QueryDocumentSnapshot } from 'firebase/firestore'
-import { useAuthStore } from '@/stores/auth'
+import { useAuth } from '@/composables/useAuth'
 import { getPublishedEvents } from '@/services/catalogService'
 import type { DocumentEvenement, AvecIdentifiant } from '@/types'
 
-const authStore = useAuthStore()
-const name = computed(() => authStore.profile?.displayName || authStore.user?.displayName || '')
+const auth = useAuth()
+const name = computed(() => auth.profile.value?.nomAffiche || auth.user.value?.displayName || '')
 const events = ref<Array<AvecIdentifiant<DocumentEvenement>>>([])
 const cursor = ref<QueryDocumentSnapshot<DocumentEvenement> | null>(null)
 const loading = ref(true)

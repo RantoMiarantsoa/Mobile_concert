@@ -5,12 +5,12 @@
       <ion-spinner v-if="loading" aria-label="Chargement du billet" />
       <ion-card v-else-if="error"><ion-card-content>{{ error }}</ion-card-content></ion-card>
       <ion-card v-else-if="ticket">
-        <ion-card-header><ion-card-title>{{ ticket.eventTitle }}</ion-card-title><ion-card-subtitle>{{ formatDate(ticket.eventStartsAt.toDate()) }}</ion-card-subtitle></ion-card-header>
+        <ion-card-header><ion-card-title>{{ ticket.titreEvenement ?? 'Concert' }}</ion-card-title><ion-card-subtitle>{{ formatDate(ticket.debutEvenement) }}</ion-card-subtitle></ion-card-header>
         <ion-card-content>
-          <p><strong>Zone :</strong> {{ ticket.zoneName }}</p>
-          <p><strong>Type :</strong> {{ ticket.ticketTypeName }}</p>
-          <p><strong>Statut :</strong> {{ statusLabel(ticket.status) }}</p>
-          <TicketQr v-if="ticket.status !== 'annulé'" :token="ticket.qrToken" />
+          <p><strong>Zone :</strong> {{ ticket.nomZone }}</p>
+          <p><strong>Type :</strong> {{ ticket.nomTypeBillet ?? 'Billet' }}</p>
+          <p><strong>Statut :</strong> {{ statusLabel(ticket.statut) }}</p>
+          <TicketQr v-if="ticket.statut !== 'annulé'" :token="ticket.jetonQR" />
           <p>Présente ce QR au contrôleur. Le billet sera vérifié en ligne à l’entrée.</p>
         </ion-card-content>
       </ion-card>
@@ -31,7 +31,9 @@ const route = useRoute()
 const ticket = ref<AvecIdentifiant<Billet> | null>(null)
 const loading = ref(true)
 const error = ref('')
-const formatDate = (date: Date) => date.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
+const formatDate = (iso?: string) => iso
+  ? new Date(iso).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
+  : 'Date inconnue'
 const statusLabel = (status: string) => ({ valide: 'Valide', utilisé: 'Déjà utilisé', annulé: 'Annulé' })[status] ?? status
 
 onMounted(async () => {
