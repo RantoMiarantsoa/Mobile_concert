@@ -1,6 +1,6 @@
 
 import { ref, watch } from 'vue'
-import type { Zone, TypeBillet, InstructionPaiement } from '@/types'
+import type { Zone, TypeBillet, InstructionPaiement, DocumentEvenement } from '@/types'
 import { lire, ecrire } from '@/services/stockage'
 
 // 1. Données partagées entre toutes les pages
@@ -32,6 +32,34 @@ interface DonneesConcert {
   instructionsPaiement: InstructionPaiement[]
 }
 
+function estDocumentEvenement(x: unknown): x is DocumentEvenement {
+  if (typeof x !== 'object' || x === null) {
+    return false
+  }
+
+  const donnees = x as Record<string, unknown>
+
+  if (typeof donnees.lieu !== 'object' || donnees.lieu === null) {
+    return false
+  }
+
+  const lieu = donnees.lieu as Record<string, unknown>
+
+  return (
+    typeof donnees.organisateurId === 'string' &&
+    typeof donnees.titre === 'string' &&
+    typeof donnees.genre === 'string' &&
+    typeof donnees.description === 'string' &&
+    typeof donnees.urlAffiche === 'string' &&
+    typeof donnees.capacite === 'number' &&
+    typeof donnees.debut === 'string' &&
+    typeof donnees.ouverturePortes === 'string' &&
+    typeof donnees.statut === 'string' &&
+    typeof donnees.creeLe === 'string' &&
+    typeof lieu.nom === 'string' &&
+    typeof lieu.ville === 'string'
+  )
+}
 // 3. Vérification des données restaurées
 function estConcert(x: unknown): x is DonneesConcert {
   if (typeof x !== 'object' || x === null) {

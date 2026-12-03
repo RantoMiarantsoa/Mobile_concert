@@ -2,9 +2,11 @@
 import { db,auth } from '@/firebase/config';
 import { AvecIdentifiant, DocumentEvenement, TypeBillet, Zone } from '@/types';
 import { User } from 'firebase/auth';
-import { collection, doc, FirestoreDataConverter, getDoc, getDocs, Timestamp, writeBatch } from 'firebase/firestore';
+import { collection,  doc, FirestoreDataConverter, getDoc, getDocs, query, Timestamp, where, writeBatch } from 'firebase/firestore';
 import { updateDoc } from 'firebase/firestore'
+import { eventConverter } from '@/firebase/converters'
 import { envoyerImage } from '@/services/cloudinary'
+
 export async function getAll<T extends object>(
   collectionName: string,
   converter: FirestoreDataConverter<AvecIdentifiant<T>>
@@ -267,3 +269,21 @@ export async function ajouterAfficheConcert(
   await updateDoc(evenementRef, { urlAffiche, posterUrl: urlAffiche })
   return urlAffiche
 }
+
+export async function getConcertByOrga(): Promise<AvecIdentifiant<DocumentEvenement>[]> {
+  const utilisateur = await verifierOrganisateur()
+
+  const evenements = collection(db, 'events').withConverter(eventConverter)
+  const documents = await getDocs(
+  query(evenements, where('organisateurId', '==', utilisateur.uid))
+)
+  const concerts = new Map<string, AvecIdentifiant<DocumentEvenement>>()
+
+  for (const document of [...documents.docs]) {
+    concerts.set(document.id, document.data())
+  }
+
+  return [...concerts.values()]
+}
+
+
