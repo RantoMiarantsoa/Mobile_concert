@@ -54,6 +54,16 @@ before(async () => {
       organizerId: 'organizer-1',
       status: 'paiement_en_attente',
     })
+    await setDoc(doc(db, 'tickets', 'buyer-ticket'), {
+      ownerId: 'buyer-1', eventId: 'published-event', status: 'valide', qrToken: 'signed-token',
+    })
+    await setDoc(doc(db, 'tickets', 'other-ticket'), {
+      ownerId: 'buyer-2', eventId: 'published-event', status: 'valide', qrToken: 'other-token',
+    })
+    await setDoc(doc(db, 'events/published-event/scanLogs', 'scan-1'), {
+      ticketId: 'buyer-ticket', scannedBy: 'scanner-1', result: 'ok',
+    })
+    await setDoc(doc(db, 'paymentRefs', 'private-index'), { orderId: 'buyer-order' })
   })
 })
 
@@ -94,4 +104,15 @@ test('un participant lit sa commande, mais pas celle d’un autre', async () => 
 
   await assertSucceeds(getDoc(doc(db, 'orders', 'buyer-order')))
   await assertFails(getDoc(doc(db, 'orders', 'other-order')))
+})
+
+test('un participant lit uniquement ses billets; le contrôleur lit le journal sans accéder au billet', async () => {
+  const buyerDb = environment.authenticatedContext('buyer-1', { role: 'participant' }).firestore()
+  const scannerDb = environment.authenticatedContext('scanner-1', { role: 'scanner' }).firestore()
+
+  await assertSucceeds(getDoc(doc(buyerDb, 'tickets', 'buyer-ticket')))
+  await assertFails(getDoc(doc(buyerDb, 'tickets', 'other-ticket')))
+  await assertSucceeds(getDoc(doc(scannerDb, 'events/published-event/scanLogs/scan-1')))
+  await assertFails(getDoc(doc(scannerDb, 'tickets', 'buyer-ticket')))
+  await assertFails(getDoc(doc(buyerDb, 'paymentRefs', 'private-index')))
 })

@@ -113,19 +113,21 @@ Livraison cible : **jeudi 3 au soir** · Vendredi 4 = marge de sécurité et bon
 **But : le parcours complet fonctionne et l'APK est généré.**
 
 ### Personne B : paiement, QR, scan (priorité absolue)
-- [ ] Écran d'instructions de paiement (numéro, montant, code de commande)
-- [ ] `submitPaymentRef` : saisie de la référence, détection des doublons, notification à l'organisateur (si le temps le permet, sinon simple changement de statut)
-- [ ] `confirmPayment` : commande « payée », `reserved` devient `sold` (type et zone), création des billets et du `qrToken`
-- [ ] QR signé : `ticketId.HMAC_SHA256(ticketId, SECRET)`, secret dans Secret Manager
-- [ ] `rejectPayment` : rejet avec motif et libération du stock
-- [ ] « Mes billets » : liste par concert, zone affichée, QR affiché hors ligne (persistance Firestore activée)
-- [ ] **Écran contrôleur** :
-  - [ ] choix du concert assigné
-  - [ ] scan caméra (`@capacitor-mlkit/barcode-scanning`)
-  - [ ] `validateTicket` en transaction : signature, concert, statut, passage à « utilisé »
-  - [ ] résultat vert (valide), orange (déjà utilisé avec l'heure du premier passage), rouge (invalide ou autre concert)
-  - [ ] compteur d'entrées
-  - [ ] journal des scans
+- [x] Écran d'instructions de paiement : opérateur, numéro, titulaire, montant, code de commande et référence
+- [x] `submitPaymentRef` : vérification propriétaire/expiration, normalisation et unicité de référence
+- [x] `confirmPayment` : conversion `reserved` → `sold`, création idempotente des billets
+- [x] QR signé `ticketId.HMAC_SHA256(ticketId, SECRET)`; secret lié via Secret Manager Functions
+- [x] `rejectPayment` : motif obligatoire et libération idempotente du stock
+- [x] « Mes billets » : événements, zone, statut et QR local; persistance Firestore activée
+- [x] **Écran contrôleur** :
+  - [x] choix du concert assigné
+  - [x] scan caméra (`@capacitor-mlkit/barcode-scanning`) et saisie de secours en développement
+  - [x] `validateTicket` transactionnel : signature, concert, statut, passage à « utilisé »
+  - [x] résultats vert/orange/rouge, avec l'heure du premier passage
+  - [x] compteur d'entrées
+  - [x] journal des scans
+
+> Vérification serveur : `npm --prefix functions run test:sprint3` passe sur Auth/Firestore/Functions Emulator (référence dupliquée, confirmation et rejet idempotents, billets signés, QR falsifié, mauvais concert, deux scans concurrents). Les tests de règles Firestore passent également. Le scan caméra sur téléphone et l’affichage en mode avion restent à vérifier quand Android Studio et le SDK seront installés.
 
 ### Personne A : validation des commandes et modification
 - [ ] Écran organisateur **« Commandes à valider »** (liste, détail, boutons Confirmer et Rejeter qui appellent les fonctions de B)
@@ -139,11 +141,11 @@ Livraison cible : **jeudi 3 au soir** · Vendredi 4 = marge de sécurité et bon
 ### Ensemble (après-midi, tests de recette)
 - [ ] 50 achats simultanés de la dernière place d'une zone : un seul réussit
 - [ ] Deux types de billets d'une même zone ne dépassent jamais la capacité de la zone
-- [ ] Un billet est refusé au second scan, même depuis 2 téléphones en même temps
-- [ ] Un QR modifié ou fabriqué est refusé
-- [ ] Un billet du concert A est refusé à l'entrée du concert B
+- [x] Un billet est refusé au second scan, même en deux requêtes concurrentes (Emulator)
+- [x] Un QR modifié ou fabriqué est refusé (Emulator)
+- [x] Un billet du concert A est refusé à l'entrée du concert B (Emulator)
 - [ ] Les billets et QR s'affichent sans connexion
-- [ ] Un participant ne lit ni les billets ni les commandes d'un autre
+- [x] Un participant ne lit ni les billets ni les commandes d'un autre (tests de règles)
 - [ ] Un participant ne peut ni créer, ni publier, ni modifier le concert d'un autre
 - [ ] Une affiche de plus de 300 Ko est compressée, un fichier non image est refusé
 - [ ] Test sur un Android d'entrée de gamme

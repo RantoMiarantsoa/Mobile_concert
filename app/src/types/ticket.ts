@@ -5,12 +5,16 @@ import type { StatutBillet } from './status'
 export interface Billet {
   orderId: string
   eventId: string
+  eventTitle: string // copie pour l’affichage et le cache hors ligne
+  eventStartsAt: Timestamp
   ownerId: string
   typeId: string
+  ticketTypeName: string
   zoneId: string
   zoneName: string // copié pour l'affichage
   qrToken: string // `${ticketId}.${signature}`
   status: StatutBillet
+  issuedAt: Timestamp
   usedAt?: Timestamp
   usedBy?: string // uid du contrôleur
 }

@@ -109,6 +109,10 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /paymentRefs/{refId} {
+      allow read, write: if false;
+    }
+
     match /tickets/{ticketId} {
       allow read: if signedIn()
         && (resource.data.ownerId == request.auth.uid

@@ -71,6 +71,22 @@ npm --prefix functions run test:expiration
 La configuration de l’Emulator Suite inclut Pub/Sub sur le port 8085 pour la
 fonction planifiée; son émulateur est téléchargé au premier démarrage complet.
 
+Pour exécuter le parcours Sprint 3, garder Auth, Firestore et Functions
+émulateurs lancés, exécuter d’abord le seed (comptes organisateur, participant
+et scanner), puis dans un autre terminal PowerShell :
+
+```powershell
+$env:FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"
+$env:FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099"
+$env:GCLOUD_PROJECT = "demo-mobile-concert"
+npm --prefix functions run test:sprint3
+```
+
+La valeur locale `QR_HMAC_SECRET` se trouve dans `functions/.secret.local`,
+ignoré par Git. Pour un vrai projet Firebase, créer le secret dans Secret
+Manager (`firebase functions:secrets:set QR_HMAC_SECRET`) avant de déployer les
+fonctions. Ne pas réutiliser la valeur de démonstration.
+
 Pour tester les règles, garder les émulateurs lancés et exécuter
 `npm --prefix app run test:rules`.
 

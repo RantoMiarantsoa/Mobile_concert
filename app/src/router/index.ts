@@ -12,9 +12,7 @@ import LoginPage from '@/views/auth/LoginPage.vue'
 import RegisterPage from '@/views/auth/RegisterPage.vue'
 import ForgotPasswordPage from '@/views/auth/ForgotPasswordPage.vue'
 import ParticipantHomePage from '@/views/participant/HomePage.vue'
-import ParticipantConcertPage from '@/views/participant/ConcertPage.vue'
 import OrganizerHomePage from '@/views/organizer/HomePage.vue'
-import StaffHomePage from '@/views/staff/HomePage.vue'
 import ProfilePage from '@/views/ProfilePage.vue'
 
 declare module 'vue-router' {
@@ -43,9 +41,12 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/participant/events/:eventId',
-    component: ParticipantConcertPage,
+    component: () => import('@/views/participant/ConcertPage.vue'),
     meta: { requiresAuth: true, roles: ['participant', 'organizer', 'admin', 'scanner'] },
   },
+  { path: '/participant/orders/:orderId/payment', component: () => import('@/views/participant/PaymentPage.vue'), meta: { requiresAuth: true, roles: ['participant', 'organizer', 'admin', 'scanner'] } },
+  { path: '/participant/tickets', component: () => import('@/views/participant/MyTicketsPage.vue'), meta: { requiresAuth: true, roles: ['participant', 'organizer', 'admin', 'scanner'] } },
+  { path: '/participant/tickets/:ticketId', component: () => import('@/views/participant/TicketPage.vue'), meta: { requiresAuth: true, roles: ['participant', 'organizer', 'admin', 'scanner'] } },
   {
     path: '/organizer',
     component: OrganizerHomePage,
@@ -53,7 +54,7 @@ const routes: RouteRecordRaw[] = [
   },
   {
     path: '/staff',
-    component: StaffHomePage,
+    component: () => import('@/views/staff/ScannerPage.vue'),
     meta: { requiresAuth: true, roles: ['scanner', 'organizer', 'admin'] },
   },
   { path: '/profile', component: ProfilePage, meta: { requiresAuth: true } },

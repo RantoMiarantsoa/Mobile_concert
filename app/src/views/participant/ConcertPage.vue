@@ -25,7 +25,6 @@
                 </ion-select>
               </ion-item>
             </ion-list>
-            <p v-if="notice" role="status">{{ notice }}</p>
             <p v-if="errorMessage" role="alert" class="error">{{ errorMessage }}</p>
             <ion-button expand="block" :disabled="submitting || selectedItems.length === 0" @click="reserve">
               {{ submitting ? 'Réservation…' : `Réserver · ${formatAriary(selectedTotal)}` }}
@@ -39,7 +38,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { doc, getDoc } from 'firebase/firestore'
 import { IonBackButton, IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonContent, IonHeader, IonItem, IonLabel, IonList, IonPage, IonSelect, IonSelectOption, IonSpinner, IonTitle, IonToolbar } from '@ionic/vue'
 import { db } from '@/firebase/config'
@@ -50,6 +49,7 @@ import { createOrder } from '@/services/orderService'
 import { formatAriary } from '@/utils/format'
 
 const route = useRoute()
+const router = useRouter()
 const eventId = String(route.params.eventId)
 const event = ref<AvecIdentifiant<DocumentEvenement> | null>(null)
 const zones = ref<Array<AvecIdentifiant<Zone>>>([])
@@ -59,7 +59,6 @@ const loading = ref(true)
 const submitting = ref(false)
 const error = ref('')
 const errorMessage = ref('')
-const notice = ref('')
 const selectedItems = computed(() => ticketTypes.value.filter((type) => (quantities[type.id] ?? 0) > 0).map((type) => ({ typeId: type.id, zoneId: type.zoneId, qty: quantities[type.id] })))
 const selectedTotal = computed(() => selectedItems.value.reduce((sum, item) => sum + (ticketTypes.value.find((type) => type.id === item.typeId)?.price ?? 0) * item.qty, 0))
 const zoneName = (id: string) => zones.value.find((zone) => zone.id === id)?.name ?? 'Zone indisponible'
@@ -85,11 +84,9 @@ async function reserve() {
   if (selectedItems.value.length === 0) return
   submitting.value = true
   errorMessage.value = ''
-  notice.value = ''
   try {
     const result = await createOrder({ eventId, items: selectedItems.value })
-    notice.value = `Commande ${result.orderId.slice(0, 8)} créée · ${formatAriary(result.total)} · expire le ${formatDate(new Date(result.expiresAt))}. Les instructions de paiement seront disponibles dans l’étape suivante.`
-    Object.keys(quantities).forEach((key) => { quantities[key] = 0 })
+    await router.push(`/participant/orders/${result.orderId}/payment`)
   } catch (cause) {
     errorMessage.value = cause instanceof Error ? cause.message : 'La réservation a échoué. Réessaie.'
   } finally { submitting.value = false }

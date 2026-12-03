@@ -1,12 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import { initializeApp } from 'firebase-admin/app'
-import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore'
+import { FieldValue, Timestamp } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { expirePendingOrders } from './orderExpiration'
+import { db } from './shared/admin'
 
-initializeApp()
-const db = getFirestore()
 const ORDER_TTL_MS = 15 * 60 * 1000
 const MAX_ITEMS_PER_ORDER = 10
 const PENDING_STATUSES = ['paiement_en_attente', 'validation_en_attente'] as const
@@ -133,3 +131,8 @@ export const createOrder = onCall<CreateOrderInput>(async (request) => {
 })
 
 export const expireOrders = onSchedule('every 15 minutes', () => expirePendingOrders(db))
+
+export { submitPaymentRef } from './submitPaymentRef'
+export { confirmPayment } from './confirmPayment'
+export { rejectPayment } from './rejectPayment'
+export { validateTicket } from './validateTicket'

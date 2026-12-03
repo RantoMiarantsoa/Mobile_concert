@@ -26,7 +26,7 @@ Le client peut afficher les événements et envoyer une demande. Seules les fonc
 
 ## 2. État de départ du dépôt
 
-Le projet Vue/Firebase est dans `app/`. Les types et converters Firestore sont déjà amorcés dans `app/src/types/` et `app/src/firebase/converters.ts`. `app/src/firebase/config.ts` contient encore une configuration vide, et la structure `functions/` n’existe pas encore. Donc : réutiliser et corriger les fichiers présents, éviter de recréer leurs interfaces.
+Ce document a été rédigé avant les sprints. L’état actuel du dépôt comprend déjà Firebase Emulator Suite, `functions/` TypeScript, les types/converters, le catalogue, `createOrder` et `expireOrders`. Pour Sprint 3, réutiliser ces contrats et conserver les statuts métier français existants (`paiement_en_attente`, `validation_en_attente`, `payée`, `rejetée`, `expirée`; billet `valide`, `utilisé`, `annulé`).
 
 ## 3. Arborescence cible de B
 
@@ -281,6 +281,8 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
 - Le contrôle en ligne est requis pour empêcher deux scans simultanés sur des appareils séparés. Le vrai mode de secours hors ligne est hors MVP; ne pas afficher « validé » si le serveur n’a pas répondu.
 
 **Fini quand** — Un QR modifié, d’un autre concert ou déjà utilisé est refusé; deux téléphones ne peuvent pas accepter le même billet; chaque essai est journalisé; seul un contrôleur assigné peut valider.
+
+> État réalisé dans ce dépôt : interfaces de paiement, référence unique, confirmation/rejet idempotents, secret HMAC lié à Secret Manager, billets QR avec persistance locale, écran scanner ML Kit et callable de validation. `npm --prefix functions run test:sprint3` vérifie le paiement, les billets, le double scan concurrent, les QR invalides et le mauvais concert; `npm --prefix app run test:rules` vérifie les lectures privées. La vérification caméra sur appareil réel et le mode avion restent à faire après reprise de l’installation Android prévue séparément.
 
 ## 7. Tests de recette à exécuter avec l’émulateur et sur téléphone
 

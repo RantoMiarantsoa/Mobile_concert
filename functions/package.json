@@ -11,6 +11,7 @@
     "seed": "node scripts/seed.mjs",
     "test:concurrency": "node scripts/test-concurrency.mjs",
     "test:expiration": "npm run build && node scripts/test-expiration.mjs",
+    "test:sprint3": "npm run build && node scripts/test-sprint3.mjs",
     "set-role": "node scripts/set-role.mjs"
   },
   "dependencies": {

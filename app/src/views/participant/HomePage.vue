@@ -16,6 +16,7 @@
         </ion-card-content>
       </ion-card>
       <ion-button v-if="hasMore" expand="block" fill="outline" :disabled="loadingMore" @click="loadMore">{{ loadingMore ? 'Chargement…' : 'Voir plus de concerts' }}</ion-button>
+      <ion-button router-link="/participant/tickets" fill="outline">Mes billets</ion-button>
       <ion-button router-link="/profile" fill="clear">Mon profil</ion-button>
     </ion-content>
   </ion-page>
