@@ -12,6 +12,7 @@ import LoginPage from '@/views/auth/LoginPage.vue'
 import RegisterPage from '@/views/auth/RegisterPage.vue'
 import ForgotPasswordPage from '@/views/auth/ForgotPasswordPage.vue'
 import ParticipantHomePage from '@/views/participant/HomePage.vue'
+import ParticipantConcertPage from '@/views/participant/ConcertPage.vue'
 import OrganizerHomePage from '@/views/organizer/HomePage.vue'
 import StaffHomePage from '@/views/staff/HomePage.vue'
 import ProfilePage from '@/views/ProfilePage.vue'
@@ -38,6 +39,11 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/participant',
     component: ParticipantHomePage,
+    meta: { requiresAuth: true, roles: ['participant', 'organizer', 'admin', 'scanner'] },
+  },
+  {
+    path: '/participant/events/:eventId',
+    component: ParticipantConcertPage,
     meta: { requiresAuth: true, roles: ['participant', 'organizer', 'admin', 'scanner'] },
   },
   {

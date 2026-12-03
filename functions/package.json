@@ -9,6 +9,8 @@
     "build": "tsc",
     "serve": "npm run build && firebase emulators:start --only auth,firestore,functions,storage --project demo-mobile-concert",
     "seed": "node scripts/seed.mjs",
+    "test:concurrency": "node scripts/test-concurrency.mjs",
+    "test:expiration": "npm run build && node scripts/test-expiration.mjs",
     "set-role": "node scripts/set-role.mjs"
   },
   "dependencies": {

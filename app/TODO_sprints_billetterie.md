@@ -85,26 +85,26 @@ Livraison cible : **jeudi 3 au soir** · Vendredi 4 = marge de sécurité et bon
   - [ ] image par défaut si aucune affiche
 
 ### Personne B : catalogue et commande
-- [ ] Catalogue : liste des concerts publiés, triée par date, paginée
-- [ ] Détail du concert : zones, prix, places restantes, état « complet »
-- [ ] Écran de choix : zone, type de billet, quantité
-- [ ] **`createOrder`** en transaction :
-  - [ ] vérifie la fenêtre de vente et le statut publié
-  - [ ] calcule les places disponibles = minimum du stock du type et de la capacité de la zone
-  - [ ] additionne les quantités si plusieurs lignes visent la même zone
-  - [ ] incrémente `reserved` sur le type et sur la zone
-  - [ ] crée la commande avec `expiresAt`
-  - [ ] limite de 3 commandes en attente par utilisateur
-- [ ] **`expireOrders`** planifiée (15 min) : libère `reserved` sur le type et sur la zone
-- [ ] Test de concurrence : plusieurs achats simultanés de la dernière place
+- [x] Catalogue : concerts publiés uniquement, triés par date, pagination par 20
+- [x] Détail du concert : zones, prix, places restantes et état complet/hors vente
+- [x] Choix du type de billet et de la quantité
+- [x] **`createOrder`** en transaction : contrôle de la fenêtre de vente et du statut publié
+- [x] Disponibilité recoupée avec le stock du type et la capacité de zone; demandes groupées par zone
+- [x] Réservation atomique des compteurs `reserved` du type et de la zone
+- [x] Création de commande avec expiration à 15 minutes
+- [x] Limite de 3 commandes actives par utilisateur
+- [x] **`expireOrders`** planifiée toutes les 15 minutes, idempotente, libère les réservations type/zone
+- [x] Test d'intégration : deux demandes concurrentes sur la dernière place, une seule passe
+
+> Vérification : build app/functions, `test:concurrency` (2 achats simultanés, une seule réussite) et `test:expiration` (compteurs libérés une seule fois) passent sur émulateurs. La création d'événement et l'affiche restent des dépendances Personne A; les essais téléphone et APK restent reportés avec Android Studio.
 
 ### Repli mercredi 13 h
 - [ ] Le formulaire est-il utilisable de bout en bout ? Sinon : bascule sur le seed pour ne pas bloquer B
 
 ### Fini quand
 - [ ] Un organisateur crée, publie un concert avec affiche, et il apparaît dans le catalogue
-- [ ] Un brouillon n'apparaît pas dans le catalogue
-- [ ] Deux achats simultanés de la dernière place : un seul passe
+- [x] Un brouillon n'apparaît pas dans le catalogue (requête filtrée sur `status == 'publié'`)
+- [x] Deux achats simultanés de la dernière place : un seul passe (vérifié sur émulateur)
 
 ---
 

@@ -39,6 +39,38 @@ installer aussi Android Studio et son SDK Android.
 
 5. L’UI Emulator Suite est disponible sur `http://127.0.0.1:4000`.
 
+Pour vérifier la réservation concurrente de la dernière place, laisser les
+émulateurs Auth, Firestore et Functions lancés, puis exécuter dans un autre
+terminal PowerShell :
+
+```powershell
+$env:FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"
+$env:FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099"
+$env:GCLOUD_PROJECT = "demo-mobile-concert"
+npm --prefix functions run test:concurrency
+```
+
+Le script crée un concert temporaire de test, envoie deux demandes simultanées
+et supprime ses données temporaires après vérification.
+
+Pour vérifier aussi qu’une commande expirée libère les stocks une seule fois,
+lancer Firestore Emulator :
+
+```powershell
+firebase emulators:start --only firestore --project demo-mobile-concert
+```
+
+Dans un autre terminal PowerShell :
+
+```powershell
+$env:FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"
+$env:GCLOUD_PROJECT = "demo-mobile-concert"
+npm --prefix functions run test:expiration
+```
+
+La configuration de l’Emulator Suite inclut Pub/Sub sur le port 8085 pour la
+fonction planifiée; son émulateur est téléchargé au premier démarrage complet.
+
 Pour tester les règles, garder les émulateurs lancés et exécuter
 `npm --prefix app run test:rules`.
 
