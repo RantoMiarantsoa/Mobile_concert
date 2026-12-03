@@ -48,7 +48,7 @@
 <script setup lang="ts">
 import {
   IonPage, IonContent, IonCard, IonCardContent, IonCardHeader, IonText,
-  IonButton, IonList, IonItem, IonLabel, IonBadge, IonThumbnail, IonImg
+  IonButton, IonList, IonBadge, IonImg
 } from '@ionic/vue'
 import { computed, onMounted } from 'vue'
 import { useAuth } from '@/composables/useAuth'
