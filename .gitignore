@@ -3,3 +3,17 @@ dist
 .env
 .env.*
 !.env.example
+functions/.secret.local
+functions/lib/
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+storage-debug.log
+ui-debug.log
+emulator-data/
+.gradle-cache/
+app/android/.gradle/
+app/android/local.properties
+app/android/app/build/
+app/android/build/
+app/android/app/src/main/assets/public/

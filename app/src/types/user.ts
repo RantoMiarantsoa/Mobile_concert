@@ -1,7 +1,8 @@
 
 
 // Rôle global : porté par les custom claims Firebase Auth, pas par Firestore.
-export type RoleGlobal = 'organisateur' | 'administrateur'
+// `scanner` sert au profil de démonstration; les droits réels restent limités à l'équipe du concert.
+export type RoleGlobal = 'participant' | 'organisateur' | 'admin' | 'scanner'
 
 export type RoleDemande = 'participant' | 'organisateur'
 

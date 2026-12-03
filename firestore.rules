@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function eventData(eventId) {
+      return get(/databases/$(database)/documents/events/$(eventId)).data;
+    }
+
+    function isEventOwner(eventId) {
+      return signedIn() && eventData(eventId).organizerId == request.auth.uid;
+    }
+
+    function isEventTeam(eventId, role) {
+      return signedIn()
+        && eventData(eventId).team[request.auth.uid] == role;
+    }
+
+    function canManageEvent(eventId) {
+      return isEventOwner(eventId) || isEventTeam(eventId, 'manager');
+    }
+
+    function isPublished(eventId) {
+      return eventData(eventId).status == 'publié';
+    }
+
+    match /users/{uid} {
+      allow read: if isSelf(uid);
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'phone', 'createdAt'])
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if false;
+
+      match /devices/{deviceId} {
+        allow read, write: if isSelf(uid);
+      }
+    }
+
+    match /events/{eventId} {
+      allow read: if resource.data.status == 'publié'
+        || (signedIn() && resource.data.organizerId == request.auth.uid)
+        || (signedIn() && resource.data.team[request.auth.uid] in ['manager', 'scanner']);
+      allow create: if signedIn()
+        && request.auth.token.role == 'organizer'
+        && request.resource.data.organizerId == request.auth.uid
+        && request.resource.data.status == 'brouillon';
+      allow update: if signedIn()
+        && resource.data.organizerId == request.auth.uid
+        && request.auth.token.role == 'organizer'
+        && request.resource.data.organizerId == resource.data.organizerId
+        && request.resource.data.totalIssued == resource.data.totalIssued
+        && request.resource.data.totalCheckedIn == resource.data.totalCheckedIn
+        && (request.resource.data.status != 'publié'
+          || request.auth.token.role == 'organizer');
+      allow delete: if signedIn()
+        && resource.data.organizerId == request.auth.uid
+        && request.auth.token.role == 'organizer'
+        && resource.data.totalIssued == 0;
+
+      match /zones/{zoneId} {
+        allow read: if isPublished(eventId) || canManageEvent(eventId);
+        allow create: if isEventOwner(eventId)
+          && request.auth.token.role == 'organizer'
+          && request.resource.data.sold == 0
+          && request.resource.data.reserved == 0;
+        allow update: if isEventOwner(eventId)
+          && request.auth.token.role == 'organizer'
+          && request.resource.data.sold == resource.data.sold
+          && request.resource.data.reserved == resource.data.reserved;
+        allow delete: if isEventOwner(eventId)
+          && request.auth.token.role == 'organizer'
+          && resource.data.sold == 0
+          && resource.data.reserved == 0;
+      }
+
+      match /ticketTypes/{typeId} {
+        allow read: if isPublished(eventId) || canManageEvent(eventId);
+        allow create: if isEventOwner(eventId)
+          && request.auth.token.role == 'organizer'
+          && request.resource.data.sold == 0
+          && request.resource.data.reserved == 0;
+        allow update: if isEventOwner(eventId)
+          && request.auth.token.role == 'organizer'
+          && request.resource.data.sold == resource.data.sold
+          && request.resource.data.reserved == resource.data.reserved;
+        allow delete: if isEventOwner(eventId)
+          && request.auth.token.role == 'organizer'
+          && resource.data.sold == 0
+          && resource.data.reserved == 0;
+      }
+
+      match /scanLogs/{logId} {
+        allow read: if canManageEvent(eventId) || isEventTeam(eventId, 'scanner');
+        allow write: if false;
+      }
+    }
+
+    match /orders/{orderId} {
+      allow read: if signedIn()
+        && (resource.data.userId == request.auth.uid
+          || isEventOwner(resource.data.eventId)
+          || isEventTeam(resource.data.eventId, 'manager'));
+      allow write: if false;
+    }
+
+    match /paymentRefs/{refId} {
+      allow read, write: if false;
+    }
+
+    match /tickets/{ticketId} {
+      allow read: if signedIn()
+        && (resource.data.ownerId == request.auth.uid
+          || isEventOwner(resource.data.eventId)
+          || isEventTeam(resource.data.eventId, 'manager'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

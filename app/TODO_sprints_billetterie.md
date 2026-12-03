@@ -21,6 +21,35 @@ Toute la logique qui était dans les fonctions passe dans le front (transactions
 
 ### Remplacement des anciennes fonctions
 
+### Ensemble (matin, environ 1 h 30)
+- [ ] Brainstorming : confirmer le périmètre et la répartition
+- [ ] Créer le dépôt Git, les branches et les conventions (une branche par fonctionnalité)
+- [x] Définir le **modèle figé** : `events`, `zones`, `ticketTypes`, `orders`, `tickets`, `scanLogs` (voir cahier des charges, section 8)
+- [x] Écrire les types TypeScript et les converters Firestore (`types/event.ts`, `ticket.ts`, `order.ts`, `firebase/converters.ts`)
+
+### Personne A
+- [ ] Projet Vue 3 + Ionic + Capacitor + TypeScript + Pinia, build Android qui tourne (build Web et projet Android prêts; APK bloqué par SDK Android absent)
+- [x] Authentification email et mot de passe (inscription, connexion, mot de passe oublié; comptes test vérifiés sur Auth Emulator)
+- [x] Profil minimal (nom, téléphone)
+- [x] Routeur avec gardes par rôle (`useRole`)
+- [x] Squelette des vues : `participant/`, `organizer/`, `staff/`
+- [x] Navigation de base selon le rôle
+
+### Personne B
+- [x] Projet Firebase local de démo : Auth, Firestore, Functions, Storage (pas de projet cloud de production configuré)
+- [x] Configuration Emulator Suite prête et démarrée (`firebase.json`, `.firebaserc`; JDK 21)
+- [x] Projet `functions/` en TypeScript
+- [x] **Script de rôles** : poser les custom claims (organisateur, contrôleur, participant de test), vérifié sur l’émulateur
+- [x] **Script de seed** : 1 concert, 2 zones (Fosse, VIP), types de billets, exécuté sur l’émulateur
+- [x] Règles Firestore de base :
+  - [x] lecture publique des concerts publiés uniquement
+  - [x] écriture des concerts réservée à l'organisateur propriétaire
+  - [x] aucune écriture client sur `orders`, `tickets`, `sold`, `reserved`
+- [x] Premiers tests des règles avec l'Emulator (4 tests passent)
+
+### Fini quand
+- [ ] Les deux personnes se connectent sur un vrai téléphone et voient l'écran de leur rôle (à faire sur appareil réel)
+- [x] Le seed s'exécute et le concert de test existe dans l'émulateur
 | Ancienne fonction | Nouvelle solution |
 |[]|[]|
 | createOrder | creerCommande : runTransaction dans services/orders.ts |
@@ -46,9 +75,26 @@ Limites assumées : une transaction cliente ne peut pas faire de requête (lectu
 
 Créer un concert → l'acheter → recevoir le QR → se faire scanner à l'entrée.
 
+### Personne B : catalogue et commande
+- [x] Catalogue : concerts publiés uniquement, triés par date, pagination par 20
+- [x] Détail du concert : zones, prix, places restantes et état complet/hors vente
+- [x] Choix du type de billet et de la quantité
+- [x] **`createOrder`** en transaction : contrôle de la fenêtre de vente et du statut publié
+- [x] Disponibilité recoupée avec le stock du type et la capacité de zone; demandes groupées par zone
+- [x] Réservation atomique des compteurs `reserved` du type et de la zone
+- [x] Création de commande avec expiration à 15 minutes
+- [x] Limite de 3 commandes actives par utilisateur
+- [x] **`expireOrders`** planifiée toutes les 15 minutes, idempotente, libère les réservations type/zone
+- [x] Test d'intégration : deux demandes concurrentes sur la dernière place, une seule passe
+
+> Vérification : build app/functions, `test:concurrency` (2 achats simultanés, une seule réussite) et `test:expiration` (compteurs libérés une seule fois) passent sur émulateurs. La création d'événement et l'affiche restent des dépendances Personne A; les essais téléphone et APK restent reportés avec Android Studio.
 
 ## 4. Conventions communes du projet
 
+### Fini quand
+- [ ] Un organisateur crée, publie un concert avec affiche, et il apparaît dans le catalogue
+- [x] Un brouillon n'apparaît pas dans le catalogue (requête filtrée sur `status == 'publié'`)
+- [x] Deux achats simultanés de la dernière place : un seul passe (vérifié sur émulateur)
 Noms de champs en français, identiques à src/types : titre, statut, urlAffiche, organisateurId, billetsVendus, placesReservees, idZone, idTypeBillet, jetonQR, expireLe, creeLe.
 Valeurs de statut avec accents : 'brouillon', 'publié', 'payée', 'utilisé', etc. Une faute d'accent ne produit aucune erreur, juste des listes vides.
 Dates en texte ISO UTC (new Date().toISOString()), jamais de Timestamp ni de serverTimestamp().
@@ -69,9 +115,36 @@ Repli jeudi 18 h : si le scan ne marche pas, on arrête tout le reste pour le fi
 
 ## 6. Sprint 1 — Mardi 1er décembre : mise en place du socle
 
+### Personne B : paiement, QR, scan (priorité absolue)
+- [x] Écran d'instructions de paiement : opérateur, numéro, titulaire, montant, code de commande et référence
+- [x] `submitPaymentRef` : vérification propriétaire/expiration, normalisation et unicité de référence
+- [x] `confirmPayment` : conversion `reserved` → `sold`, création idempotente des billets
+- [x] QR signé `ticketId.HMAC_SHA256(ticketId, SECRET)`; secret lié via Secret Manager Functions
+- [x] `rejectPayment` : motif obligatoire et libération idempotente du stock
+- [x] « Mes billets » : événements, zone, statut et QR local; persistance Firestore activée
+- [x] **Écran contrôleur** :
+  - [x] choix du concert assigné
+  - [x] scan caméra (`@capacitor-mlkit/barcode-scanning`) et saisie de secours en développement
+  - [x] `validateTicket` transactionnel : signature, concert, statut, passage à « utilisé »
+  - [x] résultats vert/orange/rouge, avec l'heure du premier passage
+  - [x] compteur d'entrées
+  - [x] journal des scans
+
+> Vérification serveur : `npm --prefix functions run test:sprint3` passe sur Auth/Firestore/Functions Emulator (référence dupliquée, confirmation et rejet idempotents, billets signés, QR falsifié, mauvais concert, deux scans concurrents). Les tests de règles Firestore passent également. Le scan caméra sur téléphone et l’affichage en mode avion restent à vérifier quand Android Studio et le SDK seront installés.
 
 But : les deux personnes sont connectées sur un téléphone, avec les rôles et le modèle de données en place.
 
+### Ensemble (après-midi, tests de recette)
+- [ ] 50 achats simultanés de la dernière place d'une zone : un seul réussit
+- [ ] Deux types de billets d'une même zone ne dépassent jamais la capacité de la zone
+- [x] Un billet est refusé au second scan, même en deux requêtes concurrentes (Emulator)
+- [x] Un QR modifié ou fabriqué est refusé (Emulator)
+- [x] Un billet du concert A est refusé à l'entrée du concert B (Emulator)
+- [ ] Les billets et QR s'affichent sans connexion
+- [x] Un participant ne lit ni les billets ni les commandes d'un autre (tests de règles)
+- [ ] Un participant ne peut ni créer, ni publier, ni modifier le concert d'un autre
+- [ ] Une affiche de plus de 300 Ko est compressée, un fichier non image est refusé
+- [ ] Test sur un Android d'entrée de gamme
 
 ## 7. Sprint 2 — Mercredi 2 décembre : création du concert et achat
 
