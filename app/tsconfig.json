@@ -6,9 +6,11 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "moduleResolution": "bundler",
     "skipLibCheck": true,
+    "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["src/*"]
     },
+    "ignoreDeprecations": "6.0",
 
     /* Mode Bundler spécifique à Vite */
     "allowImportingTsExtensions": true,
