@@ -2,7 +2,13 @@
 import { ref } from 'vue'
 import type { TypeBillet } from '@/types'
 
-const typesBillets = ref<TypeBillet[]>([])
+type TypeBilletAvecInventaire = TypeBillet & {
+  id?: string
+  billetsVendus?: number
+  placesReservees?: number
+}
+
+const typesBillets = ref<TypeBilletAvecInventaire[]>([])
 
 export function useTypeBillet() {
 
@@ -15,7 +21,7 @@ export function useTypeBillet() {
   const limiteParCommande = ref<number | null>(1)
   const erreur = ref('')
 
-  function creerTypeBillet(): TypeBillet {
+  function creerTypeBillet(): TypeBilletAvecInventaire {
     return {
       nom: nom.value.trim(),
       prix: prix.value ?? 0,
@@ -27,7 +33,7 @@ export function useTypeBillet() {
     }
   }
 
-  function estTypeBillet(x: unknown): x is TypeBillet[] {
+  function estTypeBillet(x: unknown): x is TypeBilletAvecInventaire[] {
     return Array.isArray(x) &&
       x.every((billet) =>
         typeof billet.nom === 'string' &&
@@ -97,6 +103,11 @@ export function useTypeBillet() {
   }
 
   function supprimerTypeBillet(index: number) {
+    const billet = typesBillets.value[index]
+    if (billet && (billet.billetsVendus ?? 0) + (billet.placesReservees ?? 0) > 0) {
+      erreur.value = 'Ce type de billet a des ventes ou des réservations et ne peut pas être supprimé.'
+      return
+    }
     typesBillets.value.splice(index, 1)
   }
 

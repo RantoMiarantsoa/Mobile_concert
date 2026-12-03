@@ -58,6 +58,19 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, roles: organizerRoles },
   },
   {
+    path: '/organizer/order/:eventId',
+    component: () => import('@/views/organizer/Commande.vue'),
+    meta: { requiresAuth: true, roles: organizerRoles },
+  },
+  {
+    path: '/concert/:concertId/edit',
+    redirect: (to) => ({
+      path: '/concert/concertInsert',
+      query: { eventId: to.params.concertId },
+    }),
+    meta: { requiresAuth: true, roles: organizerRoles },
+  },
+  {
     path: '/staff',
     component: () => import('@/views/staff/ScannerPage.vue'),
     meta: { requiresAuth: true, roles: ['scanner', 'organisateur', 'admin'] },
@@ -79,6 +92,7 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true, roles: organizerRoles },
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },
+  
 ]
 
 const router = createRouter({

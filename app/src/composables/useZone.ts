@@ -2,7 +2,12 @@
 import { ref } from 'vue'
 import type { AvecIdentifiant, Zone } from '@/types'
 
-const zones = ref<AvecIdentifiant<Zone>[]>([])
+type ZoneAvecInventaire = Zone & {
+  billetsVendus?: number
+  placesReservees?: number
+}
+
+const zones = ref<AvecIdentifiant<ZoneAvecInventaire>[]>([])
 export function useZones() {
 
   const nom = ref('')
@@ -11,7 +16,7 @@ export function useZones() {
   const ordre = ref<number | null>(1)
   const erreur = ref('')
 
-  function creerZone(): AvecIdentifiant<Zone> {
+  function creerZone(): AvecIdentifiant<ZoneAvecInventaire> {
     return {
       id: crypto.randomUUID(),
       nom: nom.value.trim(),
@@ -21,7 +26,7 @@ export function useZones() {
     }
   }
 
-  function estZone(x: unknown): x is AvecIdentifiant<Zone>[] {
+  function estZone(x: unknown): x is AvecIdentifiant<ZoneAvecInventaire>[] {
     return Array.isArray(x) &&
       x.every((zone) =>
         typeof zone.id === 'string' &&
@@ -66,6 +71,11 @@ export function useZones() {
   }
 
   function supprimerZone(index: number) {
+    const zone = zones.value[index]
+    if (zone && (zone.billetsVendus ?? 0) + (zone.placesReservees ?? 0) > 0) {
+      erreur.value = 'Cette zone a des billets vendus ou réservés et ne peut pas être supprimée.'
+      return
+    }
     zones.value.splice(index, 1)
   }
 

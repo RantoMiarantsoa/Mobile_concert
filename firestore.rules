@@ -13,6 +13,26 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/events/$(eventId)).data;
     }
 
+    function soldCount(data) {
+      return data.get('sold', data.get('billetsVendus', 0));
+    }
+
+    function reservedCount(data) {
+      return data.get('reserved', data.get('placesReservees', 0));
+    }
+
+    function inventoryLimit(data) {
+      return data.get('capacity', data.get('capacite', 0));
+    }
+
+    function ticketQuantity(data) {
+      return data.get('quantity', data.get('quantite', 0));
+    }
+
+    function ticketZone(data) {
+      return data.get('zoneId', data.get('idZone', ''));
+    }
+
     function isEventOwner(eventId) {
       return signedIn() && eventData(eventId).organizerId == request.auth.uid;
     }
@@ -71,8 +91,9 @@ service cloud.firestore {
           && request.resource.data.reserved == 0;
         allow update: if isEventOwner(eventId)
           && request.auth.token.role == 'organizer'
-          && request.resource.data.sold == resource.data.sold
-          && request.resource.data.reserved == resource.data.reserved;
+          && soldCount(request.resource.data) == soldCount(resource.data)
+          && reservedCount(request.resource.data) == reservedCount(resource.data)
+          && inventoryLimit(request.resource.data) >= soldCount(resource.data) + reservedCount(resource.data);
         allow delete: if isEventOwner(eventId)
           && request.auth.token.role == 'organizer'
           && resource.data.sold == 0
@@ -87,8 +108,11 @@ service cloud.firestore {
           && request.resource.data.reserved == 0;
         allow update: if isEventOwner(eventId)
           && request.auth.token.role == 'organizer'
-          && request.resource.data.sold == resource.data.sold
-          && request.resource.data.reserved == resource.data.reserved;
+          && soldCount(request.resource.data) == soldCount(resource.data)
+          && reservedCount(request.resource.data) == reservedCount(resource.data)
+          && ticketQuantity(request.resource.data) >= soldCount(resource.data) + reservedCount(resource.data)
+          && (soldCount(resource.data) + reservedCount(resource.data) == 0
+            || ticketZone(request.resource.data) == ticketZone(resource.data));
         allow delete: if isEventOwner(eventId)
           && request.auth.token.role == 'organizer'
           && resource.data.sold == 0

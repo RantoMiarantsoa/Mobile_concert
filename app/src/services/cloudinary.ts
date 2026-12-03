@@ -1,6 +1,7 @@
 
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
+const LIMITE_AFFICHE = 300 * 1024
 
 export async function envoyerImage(file: File): Promise<string> {
   // Vérifier le format
@@ -17,6 +18,9 @@ export async function envoyerImage(file: File): Promise<string> {
   // Vérifier la taille : maximum 5 Mo
   if (file.size > 5 * 1024 * 1024) {
     throw new Error('L’image ne doit pas dépasser 5 Mo.')
+  }
+  if (file.size >= LIMITE_AFFICHE) {
+    throw new Error('L’affiche doit être compressée sous 300 Ko avant l’envoi.')
   }
 
   // Préparer les données à envoyer
