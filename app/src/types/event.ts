@@ -25,9 +25,6 @@ export interface DocumentEvenement {
   debut: string
   statut: StatutEvenement
   capacite: number // somme des capacités des zones
-  totalBilletsEmis: number // écrit par les fonctions uniquement
-  totalEntreesControlees: number // écrit par les fonctions uniquement
-  instructionsPaiement: InstructionPaiement[]
   creeLe: string
 }
 

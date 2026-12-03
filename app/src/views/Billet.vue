@@ -157,7 +157,6 @@ const {
     ville,
     ouverturePortes,
     debut,
-    instructionsPaiement,
     urlAffiche,
     fichierAffiche
 } = useConcertCreation()
@@ -207,9 +206,6 @@ async function validerEtCreerConcert() {
             debut: convertirDateEnISO(debut.value, 'début du concert'),
             statut: 'publié',
             capacite: 0,
-            totalBilletsEmis: 0,
-            totalEntreesControlees: 0,
-            instructionsPaiement: instructionsPaiement.value,
             creeLe: new Date().toISOString()
         }
 
