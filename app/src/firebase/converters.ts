@@ -1,27 +1,28 @@
 import type {
+  DocumentData,
   FirestoreDataConverter,
   QueryDocumentSnapshot,
   SnapshotOptions,
-  DocumentData,
 } from 'firebase/firestore'
 import type {
-  UtilisateurApplication,
-  DocumentEvenement,
-  Zone,
-  TypeBillet,
-  Commande,
-  Billet,
-  JournalScan,
   AvecIdentifiant,
+  Billet,
+  Commande,
+  DocumentEvenement,
+  JournalScan,
+  TypeBillet,
+  UtilisateurApplication,
+  Zone,
 } from '@/types'
 
-// Convertisseur générique : ajoute `id` à la lecture, le retire à l'écriture.
 function makeConverter<T extends object>(): FirestoreDataConverter<AvecIdentifiant<T>> {
   return {
+    // Écriture : on retire l'id, il n'est pas stocké dans le document
     toFirestore(model) {
-      const { id: _id, ...data } = model as AvecIdentifiant<T>
-      return data as DocumentData
+      const { id: _id, ...donnees } = model
+      return donnees as DocumentData
     },
+    // Lecture : on ajoute l'id du document
     fromFirestore(snap: QueryDocumentSnapshot, options: SnapshotOptions) {
       return { id: snap.id, ...(snap.data(options) as T) }
     },

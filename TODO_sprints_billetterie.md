@@ -33,7 +33,7 @@ Livraison cible : **jeudi 3 au soir** · Vendredi 4 = marge de sécurité et bon
 - [x] Brainstorming : confirmer le périmètre et la répartition
 - [x] Créer le dépôt Git, les branches et les conventions (une branche par fonctionnalité)
 - [ ] Définir le **modèle figé** : `events`, `zones`, `ticketTypes`, `orders`, `tickets`, `scanLogs` (voir cahier des charges, section 8)
-- [ ] Écrire les types TypeScript et les converters Firestore (`types/event.ts`, `ticket.ts`, `order.ts`, `firebase/converters.ts`)
+- [x] Écrire les types TypeScript et les converters Firestore (`types/event.ts`, `ticket.ts`, `order.ts`, `firebase/converters.ts`)
 
 ### Personne A
 - [ ] Projet Vue 3 + Ionic + Capacitor + TypeScript + Pinia, build Android qui tourne
