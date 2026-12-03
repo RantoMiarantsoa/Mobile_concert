@@ -36,8 +36,30 @@
               <ion-badge :color="couleurStatut(concert.statut)">
                 {{ libelleStatut(concert.statut) }}
               </ion-badge>
+              <ion-spinner
+                v-if="chargementTableaux[concert.id]"
+                aria-label="Chargement des statistiques"
+              />
+              <section v-else-if="tableaux[concert.id]" class="dashboard">
+                <p>Billets vendus : {{ tableaux[concert.id].billetsVendus }} / {{ concert.capacite }}</p>
+                <p>Revenus : {{ formatAriary(tableaux[concert.id].revenus) }}</p>
+                <p>Entrées : {{ tableaux[concert.id].entrees }}</p>
+                <ul>
+                  <li v-for="type in tableaux[concert.id].types" :key="type.id">
+                    {{ type.nom }} : {{ type.vendus }} vendu(s) · {{ formatAriary(type.revenus) }}
+                  </li>
+                </ul>
+              </section>
+              <ion-text v-else-if="erreursTableaux[concert.id]" color="danger">
+                <p role="alert">{{ erreursTableaux[concert.id] }}</p>
+              </ion-text>
             </ion-card-content>
-
+            <ion-button expand="block" fill="outline" :router-link="`/concert/${concert.id}/edit`">
+              Modifier le concert
+            </ion-button>
+            <ion-button expand="block" fill="outline" :router-link="`/organizer/order/${concert.id}`">
+              Voir les commandes
+            </ion-button>
           </ion-card>
         </ion-list>
       </ion-card>
@@ -50,9 +72,11 @@ import {
   IonPage, IonContent, IonCard, IonCardContent, IonCardHeader, IonText,
   IonButton, IonList, IonBadge, IonImg
 } from '@ionic/vue'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, reactive, watch } from 'vue'
 import { useAuth } from '@/composables/useAuth'
 import { useConcerts } from '@/composables/useConcerts'
+import { chargerTableauDeBordConcert, type TableauDeBordConcert } from '@/services/organizerDashboardService'
+import { formatAriary } from '@/utils/format'
 import type { StatutEvenement } from '@/types'
 
 function libelleStatut(statut: StatutEvenement): string {
@@ -88,6 +112,30 @@ const {
   chargerConcerts
 } = useConcerts()
 
+const tableaux = reactive<Record<string, TableauDeBordConcert>>({})
+const chargementTableaux = reactive<Record<string, boolean>>({})
+const erreursTableaux = reactive<Record<string, string>>({})
+
+async function chargerTableaux() {
+  await Promise.all(concerts.value.map(async (concert) => {
+    chargementTableaux[concert.id] = true
+    erreursTableaux[concert.id] = ''
+    try {
+      tableaux[concert.id] = await chargerTableauDeBordConcert(concert.id)
+    } catch (cause) {
+      erreursTableaux[concert.id] = cause instanceof Error
+        ? cause.message
+        : 'Statistiques indisponibles.'
+    } finally {
+      chargementTableaux[concert.id] = false
+    }
+  }))
+}
+
+watch(concerts, () => {
+  void chargerTableaux()
+})
+
 const formatDate = (date: string) =>
   new Date(date).toLocaleString('fr-FR', {
     dateStyle: 'medium',
@@ -96,3 +144,11 @@ const formatDate = (date: string) =>
 
 onMounted(chargerConcerts)
 </script>
+
+<style scoped>
+.dashboard {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ion-color-light-shade);
+}
+</style>

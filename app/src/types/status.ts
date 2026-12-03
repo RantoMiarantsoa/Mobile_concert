@@ -14,6 +14,7 @@ export const STATUTS_COMMANDE = [
   'payée',
   'rejetée',
   'expirée',
+  'expiré',
 ] as const
 export type StatutCommande = (typeof STATUTS_COMMANDE)[number]
 
@@ -41,6 +42,7 @@ export const TRANSITIONS_COMMANDE: Record<
   'payée': [],
   'rejetée': [],
   'expirée': [],
+  'expiré': [],
 }
 
 export const TRANSITIONS_BILLET: Record<StatutBillet, StatutBillet[]> = {

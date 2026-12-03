@@ -58,18 +58,36 @@
                     <div v-if="typesBillets.length > 0">
                         <h3>Billets créés ({{ typesBillets.length }})</h3>
 
-                        <ion-card v-for="(billet, index) in typesBillets" :key="index">
+                        <ion-card v-for="(billet, index) in typesBillets" :key="billet.id ?? index">
                             <ion-card-content>
                                 <div class="billet-item">
                                     <div>
-                                        <strong>{{ billet.nom }}</strong>
-                                        <p>Quantité : {{ billet.quantite }}</p>
-                                        <p>Prix : {{ formatAriary(Number(billet.prix)) }}</p>
-                                        <p>Zone : {{ billet.idZone }}</p>
-                                        <p>Limite par commande : {{ billet.limiteParCommande }}</p>
+                                        <ion-input v-model="billet.nom" label="Nom" label-placement="stacked" required />
+                                        <ion-input
+                                            v-model.number="billet.quantite"
+                                            type="number"
+                                            label="Quantité"
+                                            label-placement="stacked"
+                                            :min="(billet.billetsVendus ?? 0) + (billet.placesReservees ?? 0)"
+                                            required
+                                        />
+                                        <ion-input v-model="billet.prix" type="number" label="Prix (Ar)" label-placement="stacked" required />
+                                        <ion-select
+                                            v-model="billet.idZone"
+                                            label="Zone"
+                                            label-placement="stacked"
+                                            :disabled="(billet.billetsVendus ?? 0) + (billet.placesReservees ?? 0) > 0"
+                                        >
+                                            <ion-select-option v-for="zone in zones" :key="zone.id" :value="zone.id">{{ zone.nom }}</ion-select-option>
+                                        </ion-select>
+                                        <ion-input v-model="billet.debutVente" type="datetime-local" label="Début de vente" label-placement="stacked" required />
+                                        <ion-input v-model="billet.finVente" type="datetime-local" label="Fin de vente" label-placement="stacked" required />
+                                        <ion-input v-model.number="billet.limiteParCommande" type="number" label="Limite par commande" label-placement="stacked" min="1" required />
+                                        <p>Vendus : {{ billet.billetsVendus ?? 0 }} · Réservés : {{ billet.placesReservees ?? 0 }}</p>
                                     </div>
 
                                     <ion-button type="button" color="danger" fill="clear"
+                                        :disabled="(billet.billetsVendus ?? 0) + (billet.placesReservees ?? 0) > 0"
                                         @click="supprimerTypeBillet(index)">
                                         Supprimer
                                     </ion-button>
@@ -88,14 +106,14 @@
                                @click="validerEtCreerConcert"
                            >
                                <ion-spinner v-if="creationEnCours" name="crescent" />
-                               <span v-else>Valider et créer le concert</span>
+                               <span v-else>{{ estModification ? 'Enregistrer les modifications' : 'Valider et créer le concert' }}</span>
                            </ion-button>
                     </div>
                        <p v-if="erreurCreation" class="erreur" role="alert">
                            {{ erreurCreation }}
                        </p>
                        <p v-if="concertCreeId" class="succes" role="status">
-                           Concert créé avec succès. Identifiant : {{ concertCreeId }}
+                           {{ estModification ? 'Modifications enregistrées.' : 'Concert créé avec succès.' }} Identifiant : {{ concertCreeId }}
                        </p>
                        <p v-if="avertissementAffiche" class="avertissement" role="status">
                            {{ avertissementAffiche }}
@@ -107,7 +125,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { FirebaseError } from 'firebase/app'
 import {
     IonPage,
@@ -125,13 +144,19 @@ import {
 import { useTypeBillet } from '@/composables/useTypeBillet'
 import { useZones } from '@/composables/useZone'
 import { useConcertCreation } from '@/composables/useConcertCreation'
-import { ajouterAfficheConcert, creerConcert } from '@/services/eventService'
+import { ajouterAfficheConcert, creerConcert, modifierConcert } from '@/services/eventService'
 import type { DocumentEvenement, Zone } from '@/types'
-import { formatAriary } from '@/utils/format'
 import router from '@/router'
 
+const route = useRoute()
+const identifiantModification = computed(() => typeof route.query.eventId === 'string' ? route.query.eventId : '')
+const estModification = computed(() => identifiantModification.value !== '')
+
 function precedent() {
-    void router.push('/concert/zones')
+    void router.push({
+        path: '/concert/zones',
+        query: identifiantModification.value ? { eventId: identifiantModification.value } : {},
+    })
 }
 
 const {
@@ -227,17 +252,19 @@ async function validerEtCreerConcert() {
             )
         }))
 
-        const identifiantConcert = await creerConcert(
-            evenement,
-            zonesParId,
-            billetsAvecDatesISO
-        )
-        concertCreeId.value = identifiantConcert
+        const identifiantConcert = identifiantModification.value
+        let identifiantEnregistre = identifiantConcert
+        if (identifiantConcert) {
+            await modifierConcert(identifiantConcert, evenement, zonesParId, billetsAvecDatesISO)
+        } else {
+            identifiantEnregistre = await creerConcert(evenement, zonesParId, billetsAvecDatesISO)
+        }
+        concertCreeId.value = identifiantEnregistre
 
         if (fichierAffiche.value) {
             try {
                 urlAffiche.value = await ajouterAfficheConcert(
-                    identifiantConcert,
+                    identifiantEnregistre,
                     fichierAffiche.value
                 )
                 fichierAffiche.value = null
@@ -247,6 +274,9 @@ async function validerEtCreerConcert() {
                         ? `Le concert est créé, mais l’affiche n’a pas pu être enregistrée : ${causeAffiche.message}`
                         : 'Le concert est créé, mais l’affiche n’a pas pu être enregistrée.'
             }
+        }
+        if (identifiantConcert) {
+            await router.replace('/organizer')
         }
     } catch (cause: unknown) {
         if (cause instanceof FirebaseError && cause.code === 'permission-denied') {

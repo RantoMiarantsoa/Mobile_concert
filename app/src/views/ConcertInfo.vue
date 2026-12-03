@@ -19,12 +19,22 @@
           <ion-item>
             <ion-input v-model="ville" label="Ville" label-placement="stacked" required />
           </ion-item>
-          <ion-item>
+          <ion-item lines="none">
             <ion-label position="stacked">Affiche du concert</ion-label>
-            <input type="file" accept="image/jpeg,image/png,image/webp" @change="selectionnerImage" />
+            <ion-button
+              type="button"
+              fill="outline"
+              :disabled="traitementImage"
+              @click="selectionnerDepuisGalerie"
+            >
+              {{ traitementImage ? 'Compression…' : 'Choisir depuis la galerie' }}
+            </ion-button>
           </ion-item>
+          <p v-if="fichierAffiche" role="status">
+            Affiche prête : {{ (fichierAffiche.size / 1024).toFixed(1) }} Ko / 300 Ko
+          </p>
 
-          <img v-if="apercu" :src="apercu" alt="Aperçu de l'affiche" class="apercu-affiche" />
+          <img v-if="apercu || urlAffiche" :src="apercu || urlAffiche" alt="Aperçu de l'affiche" class="apercu-affiche" />
           <label class="champ-date">
             <span>Ouverture des portes</span>
             <input v-model="ouverturePortes" type="datetime-local" required />
@@ -38,8 +48,12 @@
           {{ erreur }}
         </p>
 
-        <ion-button type="submit" expand="block" :disabled="navigationEnCours">
-          {{ navigationEnCours ? 'Ouverture...' : 'Suivant' }}
+        <ion-button
+          type="submit"
+          expand="block"
+          :disabled="navigationEnCours || chargementInitial || traitementImage"
+        >
+          {{ chargementInitial ? 'Chargement...' : traitementImage ? 'Compression…' : navigationEnCours ? 'Ouverture...' : 'Suivant' }}
         </ion-button>
        
       </form>
@@ -48,7 +62,7 @@
 </template>
 <script setup lang="ts">
 
-import { ref, onBeforeUnmount } from 'vue'
+import { ref, onBeforeUnmount, onMounted } from 'vue'
 import {
   IonPage,
   IonContent,
@@ -59,10 +73,13 @@ import {
   IonLabel
 } from '@ionic/vue'
 
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useConcertCreation } from '@/composables/useConcertCreation'
+import { useConcertEdition } from '@/composables/useConcertEdition'
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera'
 
 const router = useRouter()
+const route = useRoute()
 
 const {
   titre,
@@ -72,50 +89,113 @@ const {
   ville,
   ouverturePortes,
   debut,
-  fichierAffiche
+  fichierAffiche,
+  urlAffiche,
 } = useConcertCreation()
+const { chargementInitial, erreur, initialiserFormulaire } = useConcertEdition()
 
 const apercu = ref('')
-const erreur = ref('')
 const navigationEnCours = ref(false)
+const traitementImage = ref(false)
 
-// Sélectionner une image
-function selectionnerImage(event: Event) {
-  const input = event.target as HTMLInputElement
-  const fichier = input.files?.[0]
+const TAILLE_MAX_AFFICHE = 300 * 1024
 
-  if (!fichier) {
-    fichierAffiche.value = null
-    return
-  }
-
-  // Vérifier le format
+async function compresserAffiche(source: Blob): Promise<File> {
   const formatsAutorises = ['image/jpeg', 'image/png', 'image/webp']
-
-  if (!formatsAutorises.includes(fichier.type)) {
-    erreur.value = 'Formats acceptés : JPG, PNG et WEBP.'
-    fichierAffiche.value = null
-    input.value = ''
-    return
+  if (!formatsAutorises.includes(source.type)) {
+    throw new Error('Formats acceptés : JPG, PNG et WEBP.')
+  }
+  if (source.size > 5 * 1024 * 1024) {
+    throw new Error('L’image originale ne doit pas dépasser 5 Mo.')
   }
 
-  // Vérifier la taille : 5 Mo maximum
-  if (fichier.size > 5 * 1024 * 1024) {
-    erreur.value = 'L’image ne doit pas dépasser 5 Mo.'
-    fichierAffiche.value = null
-    input.value = ''
-    return
-  }
+  const url = URL.createObjectURL(source)
+  try {
+    const image = new Image()
+    image.src = url
+    await image.decode()
 
+    const canvas = document.createElement('canvas')
+    const contexte = canvas.getContext('2d')
+    if (!contexte) throw new Error('La compression de l’affiche est indisponible.')
+
+    let grandCote = Math.min(1920, Math.max(image.width, image.height))
+    while (true) {
+      const echelle = grandCote / Math.max(image.width, image.height)
+      canvas.width = Math.max(1, Math.round(image.width * echelle))
+      canvas.height = Math.max(1, Math.round(image.height * echelle))
+      contexte.fillStyle = '#ffffff'
+      contexte.fillRect(0, 0, canvas.width, canvas.height)
+      contexte.drawImage(image, 0, 0, canvas.width, canvas.height)
+
+      const imageCompressee = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (blob) => blob
+            ? resolve(blob)
+            : reject(new Error('La compression de l’affiche a échoué.')),
+          'image/jpeg',
+          0.8,
+        )
+      })
+      if (imageCompressee.size < TAILLE_MAX_AFFICHE) {
+        return new File([imageCompressee], 'affiche.jpg', { type: 'image/jpeg' })
+      }
+
+      if (grandCote <= 320) break
+      grandCote = Math.max(320, Math.floor(grandCote * 0.8))
+    }
+
+    throw new Error('Impossible de compresser cette image sous 300 Ko.')
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+onMounted(() => {
+  const requestedEventId = typeof route.query.eventId === 'string'
+    ? route.query.eventId
+    : ''
+  void initialiserFormulaire(requestedEventId, route.query.new === '1')
+})
+
+async function selectionnerDepuisGalerie() {
+  if (traitementImage.value) return
   erreur.value = ''
+  traitementImage.value = true
+  try {
+    const photo = await Camera.getPhoto({
+      source: CameraSource.Photos,
+      resultType: CameraResultType.Uri,
+      quality: 100,
+      correctOrientation: true,
+    })
+    if (!photo.webPath) throw new Error('La galerie n’a pas fourni l’image sélectionnée.')
 
-  // Libérer l'ancien aperçu
-  if (apercu.value) {
-    URL.revokeObjectURL(apercu.value)
+    const reponse = await fetch(photo.webPath)
+    if (!reponse.ok) throw new Error('Impossible de lire l’image sélectionnée.')
+    const blob = await reponse.blob()
+    const formats: Record<string, string> = {
+      jpeg: 'image/jpeg',
+      jpg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+    }
+    const image = blob.type
+      ? blob
+      : new Blob([blob], { type: formats[photo.format.toLowerCase()] ?? '' })
+    const fichier = await compresserAffiche(image)
+
+    if (apercu.value) URL.revokeObjectURL(apercu.value)
+    fichierAffiche.value = fichier
+    apercu.value = URL.createObjectURL(fichier)
+  } catch (cause) {
+    if (cause instanceof Error && cause.message.toLowerCase().includes('cancel')) return
+    erreur.value = cause instanceof Error
+      ? cause.message
+      : 'Impossible de sélectionner l’affiche.'
+  } finally {
+    traitementImage.value = false
   }
-
-  fichierAffiche.value = fichier
-  apercu.value = URL.createObjectURL(fichier)
 }
 
 async function suivant() {
@@ -123,7 +203,10 @@ async function suivant() {
 
   try {
     navigationEnCours.value = true
-    await router.push('/concert/zones')
+    await router.push({
+      path: '/concert/zones',
+      query: route.query.eventId ? { eventId: route.query.eventId } : {},
+    })
   } catch (e) {
     erreur.value = e instanceof Error
       ? e.message

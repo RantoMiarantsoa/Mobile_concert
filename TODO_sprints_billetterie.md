@@ -78,11 +78,9 @@ Livraison cible : **jeudi 3 au soir** · Vendredi 4 = marge de sécurité et bon
   - [ ] quantités cohérentes avec la capacité
 - [ ] Statut brouillon puis bouton **Publier** (bloqué sans le claim organisateur)
 - [ ] **Upload de l'affiche** :
-  - [ ] sélection depuis la galerie (`@capacitor/camera`)
-  - [ ] compression avant envoi (moins de 300 Ko)
-  - [ ] envoi vers Storage `posters/{eventId}` et enregistrement de `posterUrl`
-  - [ ] règles Storage : lecture publique, écriture organisateur propriétaire, image uniquement
-  - [ ] image par défaut si aucune affiche
+  - [x] sélection depuis la galerie (`@capacitor/camera`)
+  - [x] compression avant envoi (moins de 300 Ko)
+
 
 ### Personne B : catalogue et commande
 - [x] Catalogue : concerts publiés uniquement, triés par date, pagination par 20

@@ -42,6 +42,20 @@ before(async () => {
       reserved: 0,
       zoneId: 'zone-1',
     })
+    await setDoc(doc(db, 'events/published-event/zones/zone-stocked'), {
+      name: 'Balcon',
+      capacity: 10,
+      sold: 3,
+      reserved: 2,
+    })
+    await setDoc(doc(db, 'events/published-event/ticketTypes/type-stocked'), {
+      name: 'VIP',
+      price: 50000,
+      quantity: 10,
+      sold: 3,
+      reserved: 2,
+      zoneId: 'zone-stocked',
+    })
     await setDoc(doc(db, 'orders', 'buyer-order'), {
       userId: 'buyer-1',
       eventId: 'published-event',
@@ -83,6 +97,22 @@ test('le propriétaire organisateur peut modifier le contenu de son concert', as
     email: 'organizer@concert.test',
   }).firestore()
   await assertSucceeds(updateDoc(doc(db, 'events', 'published-event'), { title: 'Concert édité' }))
+})
+
+test('les règles protègent la capacité, la quantité et la zone des billets déjà engagés', async () => {
+  const db = environment.authenticatedContext('organizer-1', {
+    role: 'organizer',
+  }).firestore()
+
+  await assertFails(updateDoc(doc(db, 'events/published-event/zones/zone-stocked'), {
+    capacity: 4,
+  }))
+  await assertFails(updateDoc(doc(db, 'events/published-event/ticketTypes/type-stocked'), {
+    quantity: 4,
+  }))
+  await assertFails(updateDoc(doc(db, 'events/published-event/ticketTypes/type-stocked'), {
+    zoneId: 'zone-1',
+  }))
 })
 
 test('un participant ne peut pas écrire commandes, billets ni compteurs de stock', async () => {

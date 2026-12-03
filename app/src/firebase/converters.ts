@@ -130,7 +130,7 @@ export const orderConverter = makeConverter<Commande>((data) => {
     modePaiement: data.modePaiement ?? data.paymentMethod ?? null,
     referencePaiement: data.referencePaiement ?? data.paymentRef ?? null,
     statut: data.statut ?? data.status ?? 'paiement_en_attente',
-    motifRejet: data.motifRejet ?? data.rejectionReason,
+    motifRejet: data.motifRejet ?? data.rejectionReason ?? data.rejectReason,
     expireLe: horodatageVersISO(data.expireLe ?? data.expiresAt),
     creeLe: horodatageVersISO(data.creeLe ?? data.createdAt),
   }
