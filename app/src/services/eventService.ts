@@ -172,8 +172,6 @@ async function enregistrerConcert(
     ...evenement,
     organisateurId: utilisateur.uid,
     capacite: calculerCapaciteTotale(zones),
-    totalBilletsEmis: 0,
-    totalEntreesControlees: 0,
     creeLe: new Date().toISOString(),
   }
 
