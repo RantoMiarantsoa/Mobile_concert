@@ -47,7 +47,8 @@ service cloud.firestore {
     }
 
     function isPublished(eventId) {
-      return eventData(eventId).status == 'publié';
+      return eventData(eventId).get('status', '') == 'publié'
+        || eventData(eventId).get('statut', '') == 'publié';
     }
 
     match /users/{uid} {
@@ -63,7 +64,8 @@ service cloud.firestore {
     }
 
     match /events/{eventId} {
-      allow read: if resource.data.status == 'publié'
+      allow read: if resource.data.get('status', '') == 'publié'
+        || resource.data.get('statut', '') == 'publié'
         || (signedIn() && resource.data.organizerId == request.auth.uid)
         || (signedIn() && resource.data.team[request.auth.uid] in ['manager', 'scanner']);
       allow create: if signedIn()

@@ -6,7 +6,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore'
 
 const projectId = 'demo-mobile-concert'
 let environment
@@ -30,6 +30,13 @@ before(async () => {
     await setDoc(doc(db, 'events', 'draft-event'), {
       organizerId: 'organizer-1',
       status: 'brouillon',
+      totalIssued: 0,
+      totalCheckedIn: 0,
+      team: {},
+    })
+    await setDoc(doc(db, 'events', 'legacy-published-event'), {
+      organisateurId: 'organizer-1',
+      statut: 'publié',
       totalIssued: 0,
       totalCheckedIn: 0,
       team: {},
@@ -89,6 +96,15 @@ test('un visiteur lit un concert publié, mais pas un brouillon', async () => {
   const db = environment.unauthenticatedContext().firestore()
   await assertSucceeds(getDoc(doc(db, 'events', 'published-event')))
   await assertFails(getDoc(doc(db, 'events', 'draft-event')))
+})
+
+test('un visiteur peut lister les concerts publiés au format historique', async () => {
+  const db = environment.unauthenticatedContext().firestore()
+  const concerts = await assertSucceeds(
+    getDocs(query(collection(db, 'events'), where('statut', '==', 'publié'))),
+  )
+
+  assert.ok(concerts.docs.some((concert) => concert.id === 'legacy-published-event'))
 })
 
 test('le propriétaire organisateur peut modifier le contenu de son concert', async () => {

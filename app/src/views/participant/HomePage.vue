@@ -15,7 +15,6 @@
           <ion-button :router-link="`/participant/events/${event.id}`">Voir les billets</ion-button>
         </ion-card-content>
       </ion-card>
-      <ion-button v-if="hasMore" expand="block" fill="outline" :disabled="loadingMore" @click="loadMore">{{ loadingMore ? 'Chargement…' : 'Voir plus de concerts' }}</ion-button>
       <ion-button router-link="/participant/tickets" fill="outline">Mes billets</ion-button>
       <ion-button router-link="/profile" fill="clear">Mon profil</ion-button>
     </ion-content>
@@ -25,18 +24,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { IonButton, IonButtons, IonCard, IonCardContent, IonCardHeader, IonCardSubtitle, IonCardTitle, IonContent, IonHeader, IonPage, IonSpinner, IonTitle, IonToolbar } from '@ionic/vue'
-import type { QueryDocumentSnapshot } from 'firebase/firestore'
+import { where } from 'firebase/firestore'
 import { useAuth } from '@/composables/useAuth'
-import { getPublishedEvents } from '@/services/catalogService'
+import { getAll } from '@/services/eventService'
 import type { DocumentEvenement, AvecIdentifiant } from '@/types'
+import { eventConverter } from '@/firebase/converters'
 
 const auth = useAuth()
 const name = computed(() => auth.profile.value?.nomAffiche || auth.user.value?.displayName || '')
 const events = ref<Array<AvecIdentifiant<DocumentEvenement>>>([])
-const cursor = ref<QueryDocumentSnapshot<DocumentEvenement> | null>(null)
 const loading = ref(true)
-const loadingMore = ref(false)
-const hasMore = ref(false)
 const error = ref('')
 const formatWhen = (date: Date) => date.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -45,28 +42,31 @@ async function loadEvents() {
   error.value = ''
 
   try {
-    const page = await getPublishedEvents()
-    events.value = page.events
-    cursor.value = page.cursor
-    hasMore.value = page.hasMore
+    const [concertsAvecStatut, concertsAvecStatus] = await Promise.all([
+      getAll<DocumentEvenement>(
+        'events',
+        eventConverter,
+        where('statut', '==', 'publié'),
+      ),
+      getAll<DocumentEvenement>(
+        'events',
+        eventConverter,
+        where('status', '==', 'publié'),
+      ),
+    ])
+    const concerts = [...new Map(
+      [...concertsAvecStatut, ...concertsAvecStatus].map((concert) => [concert.id, concert]),
+    ).values()]
+    const maintenant = Date.now()
+    events.value = concerts
+      .filter((concert) => Date.parse(concert.debut) >= maintenant)
+      .sort((a, b) => Date.parse(a.debut) - Date.parse(b.debut))
   } catch {
     error.value = 'Impossible de charger le catalogue. Vérifie ta connexion puis réessaie.'
   } finally {
     loading.value = false
   }
 }
-async function loadMore() {
-  if (!cursor.value || loadingMore.value) return
-  loadingMore.value = true
-  try {
-    const page = await getPublishedEvents(cursor.value)
-    events.value.push(...page.events)
-    cursor.value = page.cursor
-    hasMore.value = page.hasMore
-  } catch { error.value = 'La page suivante n’a pas pu être chargée.' }
-  finally { loadingMore.value = false }
-}
-
 onMounted(loadEvents)
 </script>
 

@@ -2,19 +2,22 @@
 import { db,auth } from '@/firebase/config';
 import { AvecIdentifiant, DocumentEvenement, TypeBillet, Zone } from '@/types';
 import { User } from 'firebase/auth';
-import { collection,  doc, FirestoreDataConverter, getDoc, getDocs, query, Timestamp, where, writeBatch } from 'firebase/firestore';
+import { collection,  doc, FirestoreDataConverter, getDoc, getDocs, query, Timestamp, where, writeBatch, type QueryConstraint } from 'firebase/firestore';
 import { updateDoc } from 'firebase/firestore'
 import { eventConverter } from '@/firebase/converters'
 import { envoyerImage } from '@/services/cloudinary'
 
 export async function getAll<T extends object>(
   collectionName: string,
-  converter: FirestoreDataConverter<AvecIdentifiant<T>>
+  converter: FirestoreDataConverter<AvecIdentifiant<T>>,
+  ...constraints: QueryConstraint[]
 ): Promise<AvecIdentifiant<T>[]> {
 
   const col = collection(db, collectionName).withConverter(converter)
 
-  const snapshot = await getDocs(col)
+  const snapshot = await getDocs(
+    constraints.length > 0 ? query(col, ...constraints) : col,
+  )
 
   return snapshot.docs.map(doc => doc.data())
 }
