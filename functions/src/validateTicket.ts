@@ -30,7 +30,9 @@ export const validateTicket = onCall({ secrets: [QR_HMAC_SECRET] }, async (reque
     const eventSnap = await tx.get(eventRef)
     if (!eventSnap.exists) throw new HttpsError('not-found', 'Concert introuvable.')
     const event = eventSnap.data()!
-    if (event.team?.[uid] !== 'scanner') throw new HttpsError('permission-denied', 'Tu n’es pas affecté au contrôle de ce concert.')
+    if (event.organizerId !== uid && event.team?.[uid] !== 'scanner') {
+      throw new HttpsError('permission-denied', 'Tu n’es pas affecté au contrôle de ce concert.')
+    }
 
     const ticketSnap = ticketRef ? await tx.get(ticketRef) : null
     const ticket = ticketSnap?.exists ? ticketSnap.data()! : null

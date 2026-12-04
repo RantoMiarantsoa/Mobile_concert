@@ -15,6 +15,7 @@ const project = projectId
 const eventId = `concurrency-${randomUUID()}`
 const eventRef = db.collection('events').doc(eventId)
 let createdOrderId
+const requestCount = 50
 
 try {
   // Remove abandoned fixtures left by an interrupted local run of this script.
@@ -54,11 +55,16 @@ try {
     name: 'Dernier billet', price: 1000, quantity: 1, sold: 0, reserved: 0, zoneId: 'last-seat',
     saleStart: Timestamp.fromMillis(now - 60_000), saleEnd: Timestamp.fromMillis(now + 60_000), maxPerOrder: 1,
   })
+  await eventRef.collection('ticketTypes').doc('other-ticket').set({
+    name: 'Autre billet de la même zone', price: 1500, quantity: 1, sold: 0, reserved: 0, zoneId: 'last-seat',
+    saleStart: Timestamp.fromMillis(now - 60_000), saleEnd: Timestamp.fromMillis(now + 60_000), maxPerOrder: 1,
+  })
 
-  const responses = await Promise.all(Array.from({ length: 2 }, () => fetch(`http://127.0.0.1:5001/${project}/us-central1/createOrder`, {
+  const responses = await Promise.all(Array.from({ length: requestCount }, () => fetch(`http://127.0.0.1:5001/${project}/us-central1/createOrder`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${idToken}` },
     body: JSON.stringify({ data: { eventId, items: [{ typeId: 'last-ticket', zoneId: 'last-seat', qty: 1 }] } }),
+    signal: AbortSignal.timeout(60_000),
   }).then(async (response) => ({ ok: response.ok, body: await response.json() }))))
 
   const successes = responses.filter((response) => response.ok && response.body.result?.orderId)
@@ -72,12 +78,37 @@ try {
   ])
   assert.equal(zone.data().reserved, 1, 'Zone reservation count must stay at one')
   assert.equal(ticketType.data().reserved, 1, 'Ticket type reservation count must stay at one')
-  console.log('PASS: 1 of 2 simultaneous requests reserved the only seat; zone and ticket counters both equal 1.')
+  await db.collection('orders').doc(createdOrderId).delete()
+  createdOrderId = undefined
+  await Promise.all([
+    eventRef.collection('zones').doc('last-seat').update({ reserved: 0 }),
+    eventRef.collection('ticketTypes').doc('last-ticket').update({ reserved: 0 }),
+  ])
+  const groupedResponse = await fetch(`http://127.0.0.1:5001/${project}/us-central1/createOrder`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${idToken}` },
+    body: JSON.stringify({ data: { eventId, items: [
+      { typeId: 'last-ticket', zoneId: 'last-seat', qty: 1 },
+      { typeId: 'other-ticket', zoneId: 'last-seat', qty: 1 },
+    ] } }),
+    signal: AbortSignal.timeout(60_000),
+  })
+  assert.equal(groupedResponse.ok, false, 'Two ticket types must not exceed their shared zone capacity')
+  const [zoneAfterGroupedRequest, firstType, secondType] = await Promise.all([
+    eventRef.collection('zones').doc('last-seat').get(),
+    eventRef.collection('ticketTypes').doc('last-ticket').get(),
+    eventRef.collection('ticketTypes').doc('other-ticket').get(),
+  ])
+  assert.equal(zoneAfterGroupedRequest.data().reserved, 0)
+  assert.equal(firstType.data().reserved, 0)
+  assert.equal(secondType.data().reserved, 0)
+  console.log(`PASS: 1 of ${requestCount} simultaneous requests reserved the only seat; grouped types did not exceed their shared zone capacity.`)
 } finally {
   if (createdOrderId) await db.collection('orders').doc(createdOrderId).delete()
   await Promise.all([
     eventRef.collection('zones').doc('last-seat').delete(),
     eventRef.collection('ticketTypes').doc('last-ticket').delete(),
+    eventRef.collection('ticketTypes').doc('other-ticket').delete(),
     eventRef.delete(),
   ])
   await app.delete()

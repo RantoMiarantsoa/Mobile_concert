@@ -25,6 +25,7 @@ export function useConcertEdition() {
     fichierAffiche,
     urlAffiche,
     concertIdEdit,
+    instructionsPaiement,
   } = useConcertCreation()
   const { zones } = useZones()
   const { typesBillets } = useTypeBillet()
@@ -51,6 +52,7 @@ export function useConcertEdition() {
       ville.value = data.event.lieu.ville
       ouverturePortes.value = datePourChamp(data.event.ouverturePortes)
       debut.value = datePourChamp(data.event.debut)
+      instructionsPaiement.value = data.event.instructionsPaiement ?? []
       urlAffiche.value = data.event.urlAffiche
       fichierAffiche.value = null
       zones.value = data.zones

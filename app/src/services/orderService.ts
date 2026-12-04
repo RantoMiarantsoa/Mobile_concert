@@ -40,7 +40,7 @@ export async function getOrdersByEvent(
 
   const q = query(
     orders,
-    where('idEvenement', '==', eventId)
+    where('eventId', '==', eventId)
   )
 
   const snapshot = await getDocs(q)

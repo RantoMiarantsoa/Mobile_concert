@@ -116,6 +116,8 @@ try {
   assert.equal(zoneAfterReject.data().sold, 2)
 
   const token = tickets[0].data().qrToken
+  const participantScan = await callFunction('validateTicket', participant, { eventId, qrToken: tickets[1].data().qrToken })
+  assert.equal(participantScan.body.error?.status, 'PERMISSION_DENIED', 'A participant must not scan tickets')
   const concurrentScans = await Promise.all([
     callFunction('validateTicket', scanner, { eventId, qrToken: token }),
     callFunction('validateTicket', scanner, { eventId, qrToken: token }),
@@ -123,17 +125,22 @@ try {
   assert.deepEqual(concurrentScans.map((scan) => scan.body.result?.result).sort(), ['already_used', 'ok'])
   const duplicateScan = concurrentScans.find((scan) => scan.body.result?.result === 'already_used')
   assert.ok(duplicateScan.body.result.usedAt)
+  const organizerScan = await callFunction('validateTicket', organizer, { eventId, qrToken: tickets[1].data().qrToken })
+  assert.equal(organizerScan.body.result?.result, 'ok', 'The event organizer may scan their own event')
   const invalidScan = await callFunction('validateTicket', scanner, { eventId, qrToken: `${token.slice(0, -1)}${token.endsWith('0') ? '1' : '0'}` })
   assert.equal(invalidScan.body.result?.result, 'invalid')
   const wrongEventScan = await callFunction('validateTicket', scanner, { eventId: otherEventId, qrToken: tickets[1].data().qrToken })
   assert.equal(wrongEventScan.body.result?.result, 'wrong_event')
 
-  const [scanLogs, eventAfterScan] = await Promise.all([
-    db.collection('events').doc(eventId).collection('scanLogs').get(), db.doc(`events/${eventId}`).get(),
+  const [scanLogs, wrongEventLogs, eventAfterScan] = await Promise.all([
+    db.collection('events').doc(eventId).collection('scanLogs').get(),
+    db.collection('events').doc(otherEventId).collection('scanLogs').get(),
+    db.doc(`events/${eventId}`).get(),
   ])
-  assert.equal(scanLogs.size, 3)
-  assert.equal(eventAfterScan.data().totalCheckedIn, 1)
-  console.log('PASS: duplicate payment refs rejected; confirm/reject idempotent; two signed tickets issued; valid, duplicate, forged and wrong-event scans handled and logged.')
+  assert.equal(scanLogs.size, 4)
+  assert.equal(wrongEventLogs.size, 1, 'The wrong-event attempt must be logged under the event selected by the scanner')
+  assert.equal(eventAfterScan.data().totalCheckedIn, 2)
+  console.log('PASS: duplicate payment refs rejected; confirm/reject idempotent; organizer and assigned scanner access verified; concurrent, forged and wrong-event scans handled and logged.')
 } finally {
   await Promise.all([cleanEvent(eventId), cleanEvent(otherEventId)])
   await app.delete()

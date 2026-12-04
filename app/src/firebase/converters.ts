@@ -24,6 +24,14 @@ function horodatageVersISO(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
 
+function entierSecurise(value: unknown, label: string, minimum = 0): number {
+  const parsed = typeof value === 'string' && value.trim() ? Number(value) : value
+  if (typeof parsed !== 'number' || !Number.isSafeInteger(parsed) || parsed < minimum) {
+    throw new Error(`Valeur numérique invalide pour ${label}.`)
+  }
+  return parsed
+}
+
 function statutScan(value: unknown): ResultatScan {
   if (value === 'ok' || value === 'valide') return 'valide'
   if (value === 'already_used' || value === 'déjà_utilisé') return 'déjà_utilisé'
@@ -99,14 +107,14 @@ export const zoneConverter = makeConverter<Zone>((data) => ({
 
 export const ticketTypeConverter = makeConverter<TypeBillet>((data) => ({
   nom: String(data.nom ?? data.name ?? ''),
-  prix: String(data.prix ?? data.price ?? 0),
-  quantite: Number(data.quantite ?? data.quantity ?? 0),
+  prix: entierSecurise(data.prix ?? data.price, 'prix du billet'),
+  quantite: entierSecurise(data.quantite ?? data.quantity, 'quantité de billets'),
   idZone: String(data.idZone ?? data.zoneId ?? ''),
   debutVente: horodatageVersISO(data.debutVente ?? data.saleStart),
   finVente: horodatageVersISO(data.finVente ?? data.saleEnd),
-  limiteParCommande: Number(data.limiteParCommande ?? data.maxPerOrder ?? 0),
-  billetsVendus: Number(data.sold ?? data.billetsVendus ?? 0),
-  placesReservees: Number(data.reserved ?? data.placesReservees ?? 0),
+  limiteParCommande: entierSecurise(data.limiteParCommande ?? data.maxPerOrder, 'limite par commande', 1),
+  billetsVendus: entierSecurise(data.sold ?? data.billetsVendus ?? 0, 'billets vendus'),
+  placesReservees: entierSecurise(data.reserved ?? data.placesReservees ?? 0, 'places réservées'),
 }))
 
 export const orderConverter = makeConverter<Commande>((data) => {

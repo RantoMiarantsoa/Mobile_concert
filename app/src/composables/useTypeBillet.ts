@@ -24,7 +24,7 @@ export function useTypeBillet() {
   function creerTypeBillet(): TypeBilletAvecInventaire {
     return {
       nom: nom.value.trim(),
-      prix: prix.value ?? 0,
+      prix: Number(prix.value),
       quantite: quantite.value ?? 0,
       idZone: idZone.value,
       debutVente: debutVente.value,
@@ -37,7 +37,7 @@ export function useTypeBillet() {
     return Array.isArray(x) &&
       x.every((billet) =>
         typeof billet.nom === 'string' &&
-        typeof billet.prix === 'string' &&
+        typeof billet.prix === 'number' &&
         typeof billet.quantite === 'number' &&
         typeof billet.idZone === 'string' &&
         typeof billet.debutVente === 'string' &&

@@ -29,8 +29,6 @@ import type { QueryDocumentSnapshot } from 'firebase/firestore'
 import { useAuth } from '@/composables/useAuth'
 import { getPublishedEvents } from '@/services/catalogService'
 import type { DocumentEvenement, AvecIdentifiant } from '@/types'
-import { getAll } from '@/services/eventService'
-import { eventConverter } from '@/firebase/converters'
 
 const auth = useAuth()
 const name = computed(() => auth.profile.value?.nomAffiche || auth.user.value?.displayName || '')
@@ -47,10 +45,10 @@ async function loadEvents() {
   error.value = ''
 
   try {
-    events.value = await getAll<DocumentEvenement>(
-      'events',
-      eventConverter
-    )
+    const page = await getPublishedEvents()
+    events.value = page.events
+    cursor.value = page.cursor
+    hasMore.value = page.hasMore
   } catch {
     error.value = 'Impossible de charger le catalogue. Vérifie ta connexion puis réessaie.'
   } finally {

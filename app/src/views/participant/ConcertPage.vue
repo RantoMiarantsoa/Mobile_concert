@@ -91,7 +91,7 @@
                 <ion-label>
                   <h2>
                     {{ type.nom }} ·
-                    {{ formatAriary(Number(type.prix)) }}
+                    {{ formatAriary(type.prix) }}
                   </h2>
 
                   <p>

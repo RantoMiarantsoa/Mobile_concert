@@ -30,14 +30,22 @@ export async function expirePendingOrders(db: Firestore): Promise<void> {
             .map((id) => eventRef.collection('zones').doc(id))
           const stock = await Promise.all([...typeRefs, ...zoneRefs].map((ref) => tx.get(ref)))
           stock.forEach((snap, index) => {
-            if (!snap.exists) return
+            const ref = index < typeRefs.length ? typeRefs[index] : zoneRefs[index - typeRefs.length]
+            const amount = index < typeRefs.length
+              ? (order.items as Array<{ qty: number }>)[index].qty
+              : zoneQty.get(ref.id)!
+            if (!snap.exists || !Number.isSafeInteger(snap.get('reserved')) || snap.get('reserved') < amount) {
+              throw new Error(`Stock réservé incohérent pour ${ref.path}; la commande ${candidate.id} n’a pas été expirée.`)
+            }
+          })
+          stock.forEach((snap, index) => {
             const ref = index < typeRefs.length ? typeRefs[index] : zoneRefs[index - typeRefs.length]
             const amount = index < typeRefs.length
               ? (order.items as Array<{ qty: number }>)[index].qty
               : zoneQty.get(ref.id)!
             tx.update(ref, { reserved: FieldValue.increment(-amount) })
           })
-          tx.update(candidate.ref, { status: 'expiré', expiredAt: FieldValue.serverTimestamp() })
+          tx.update(candidate.ref, { status: 'expirée', expiredAt: FieldValue.serverTimestamp() })
         })
       }
       cursor = page.docs.at(-1)
