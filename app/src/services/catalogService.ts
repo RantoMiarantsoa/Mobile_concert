@@ -46,8 +46,15 @@ export async function getEventInventory(eventId: string): Promise<{
 }> {
   const eventRef = doc(db, 'events', eventId)
   const [zones, ticketTypes] = await Promise.all([
-    getDocs(query(collection(eventRef, 'zones').withConverter(zoneConverter), orderBy('order', 'asc'))),
-    getDocs(query(collection(eventRef, 'ticketTypes').withConverter(ticketTypeConverter), orderBy('saleStart', 'asc'))),
+    getDocs(collection(eventRef, 'zones').withConverter(zoneConverter)),
+    getDocs(collection(eventRef, 'ticketTypes').withConverter(ticketTypeConverter)),
   ])
-  return { zones: zones.docs.map((doc) => doc.data()), ticketTypes: ticketTypes.docs.map((doc) => doc.data()) }
+  return {
+    zones: zones.docs
+      .map((document) => document.data())
+      .sort((a, b) => a.ordre - b.ordre),
+    ticketTypes: ticketTypes.docs
+      .map((document) => document.data())
+      .sort((a, b) => a.debutVente.localeCompare(b.debutVente)),
+  }
 }
