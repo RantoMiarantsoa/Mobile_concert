@@ -110,7 +110,7 @@ function validerTypesBillets(
       throw new Error('Le nom de chaque type de billet est obligatoire.')
     }
 
-    if (!Number.isFinite(Number(type.prix)) || Number(type.prix) < 0) {
+    if (!Number.isSafeInteger(type.prix) || type.prix < 0) {
       throw new Error(`Le prix du billet « ${type.nom} » est invalide.`)
     }
 
@@ -192,7 +192,11 @@ async function enregistrerConcert(
     startsAt: Timestamp.fromDate(new Date(documentEvenement.debut)),
     status: documentEvenement.statut,
     capacity: documentEvenement.capacite,
-    paymentInstructions: [],
+    paymentInstructions: (documentEvenement.instructionsPaiement ?? []).map((instruction) => ({
+      operator: instruction.operateur,
+      number: instruction.numero,
+      holderName: instruction.titulaire,
+    })),
     totalIssued: 0,
     totalCheckedIn: 0,
   })
@@ -224,7 +228,7 @@ async function enregistrerConcert(
       billetsVendus: 0,
       placesReservees: 0,
       name: type.nom,
-      price: Number(type.prix),
+      price: type.prix,
       quantity: type.quantite,
       zoneId: type.idZone,
       saleStart: Timestamp.fromDate(new Date(type.debutVente)),
@@ -319,10 +323,14 @@ export async function getConcertForEdit(eventId: string): Promise<{
     }),
     ticketTypes: typeSnapshots.docs.map((snapshot) => {
       const data = snapshot.data()
+      const prix = Number(data.prix ?? data.price)
+      if (!Number.isSafeInteger(prix) || prix < 0) {
+        throw new Error(`Le prix du billet « ${String(data.name ?? data.nom ?? snapshot.id)} » est invalide.`)
+      }
       return {
         id: snapshot.id,
         nom: String(data.nom ?? data.name ?? ''),
-        prix: String(data.prix ?? data.price ?? 0),
+        prix,
         quantite: Number(data.quantite ?? data.quantity ?? 0),
         idZone: String(data.idZone ?? data.zoneId ?? ''),
         debutVente: isoDate(data.debutVente ?? data.saleStart),
@@ -429,6 +437,11 @@ export async function modifierConcert(
     status: statutExistant,
     statut: statutExistant,
     capacity: evenementMisAJour.capacite,
+    paymentInstructions: (evenementMisAJour.instructionsPaiement ?? []).map((instruction) => ({
+      operator: instruction.operateur,
+      number: instruction.numero,
+      holderName: instruction.titulaire,
+    })),
   })
 
   for (const [zoneId, zone] of Object.entries(zones)) {
@@ -465,7 +478,7 @@ export async function modifierConcert(
     batch.set(typeRef, {
       ...typeData,
       name: type.nom,
-      price: Number(type.prix),
+      price: type.prix,
       quantity: type.quantite,
       zoneId: type.idZone,
       saleStart: Timestamp.fromDate(new Date(type.debutVente)),

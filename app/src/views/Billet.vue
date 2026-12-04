@@ -183,7 +183,8 @@ const {
     ouverturePortes,
     debut,
     urlAffiche,
-    fichierAffiche
+    fichierAffiche,
+    instructionsPaiement
 } = useConcertCreation()
 
 const erreurCreation = ref('')
@@ -231,7 +232,8 @@ async function validerEtCreerConcert() {
             debut: convertirDateEnISO(debut.value, 'début du concert'),
             statut: 'publié',
             capacite: 0,
-            creeLe: new Date().toISOString()
+            creeLe: new Date().toISOString(),
+            instructionsPaiement: instructionsPaiement.value,
         }
 
         const zonesParId: Record<string, Zone> = {}

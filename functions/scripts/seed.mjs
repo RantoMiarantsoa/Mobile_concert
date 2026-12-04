@@ -29,6 +29,7 @@ async function ensureUser(uid, email, displayName, role) {
     displayName,
     email,
     phone: '',
+    roleDemande: role === 'organizer' ? 'organisateur' : role === 'scanner' ? 'participant' : 'participant',
     createdAt: FieldValue.serverTimestamp(),
   }, { merge: true })
   return user

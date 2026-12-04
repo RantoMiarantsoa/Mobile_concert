@@ -8,13 +8,11 @@ export const STATUTS_EVENEMENT = [
 export type StatutEvenement = (typeof STATUTS_EVENEMENT)[number]
 
 export const STATUTS_COMMANDE = [
-  'reservé',
   'paiement_en_attente',
   'validation_en_attente',
   'payée',
   'rejetée',
   'expirée',
-  'expiré',
 ] as const
 export type StatutCommande = (typeof STATUTS_COMMANDE)[number]
 
@@ -36,13 +34,11 @@ export const TRANSITIONS_COMMANDE: Record<
   StatutCommande,
   StatutCommande[]
 > = {
-  'reservé': ['validation_en_attente', 'expirée'],
   'paiement_en_attente': ['validation_en_attente', 'expirée'],
   validation_en_attente: ['payée', 'rejetée', 'expirée'],
   'payée': [],
   'rejetée': [],
   'expirée': [],
-  'expiré': [],
 }
 
 export const TRANSITIONS_BILLET: Record<StatutBillet, StatutBillet[]> = {

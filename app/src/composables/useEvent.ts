@@ -184,7 +184,7 @@ export function useEventDetails(eventId: string) {
         ticket => ticket.id === item.typeId
       )
 
-      return sum + Number(type?.prix ?? 0) * item.qty
+      return sum + (type?.prix ?? 0) * item.qty
     }, 0)
   )
 

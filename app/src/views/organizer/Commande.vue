@@ -247,13 +247,11 @@ function nombreBillets(order: AvecIdentifiant<Commande>): number {
 // Afficher les statuts
 function libelleStatut(statut: StatutCommande): string {
   const statuts: Record<StatutCommande, string> = {
-    reservé: 'Réservée',
     paiement_en_attente: 'Paiement en attente',
     validation_en_attente: 'À valider',
     payée: 'Payée',
     rejetée: 'Rejetée',
-    expirée: 'Expirée',
-    expiré: 'Expirée'
+    expirée: 'Expirée'
   }
 
   return statuts[statut] ?? statut
@@ -262,13 +260,11 @@ function libelleStatut(statut: StatutCommande): string {
 // Couleur du statut
 function couleurStatut(statut: StatutCommande): string {
   const couleurs: Record<StatutCommande, string> = {
-    reservé: 'warning',
     paiement_en_attente: 'warning',
     validation_en_attente: 'tertiary',
     payée: 'success',
     rejetée: 'danger',
-    expirée: 'medium',
-    expiré: 'medium'
+    expirée: 'medium'
   }
 
   return couleurs[statut] ?? 'medium'

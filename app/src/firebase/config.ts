@@ -1,5 +1,6 @@
 import { getAnalytics, isSupported } from 'firebase/analytics'
 import { initializeApp } from 'firebase/app'
+import { Capacitor } from '@capacitor/core'
 import { connectAuthEmulator, getAuth } from 'firebase/auth'
 import {
   connectFirestoreEmulator,
@@ -46,7 +47,8 @@ export const functions = getFunctions(app)
 export const storage = getStorage(app)
 
 if (useEmulators) {
-  const host = import.meta.env.VITE_FIREBASE_EMULATOR_HOST || '127.0.0.1'
+  const host = import.meta.env.VITE_FIREBASE_EMULATOR_HOST
+    || (Capacitor.getPlatform() === 'android' ? '10.0.2.2' : '127.0.0.1')
   connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true })
   connectFirestoreEmulator(db, host, 8080)
   connectFunctionsEmulator(functions, host, 5001)

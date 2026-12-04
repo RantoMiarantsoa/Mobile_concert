@@ -17,10 +17,15 @@ export async function getMyTicket(ticketId: string): Promise<AvecIdentifiant<Bil
 }
 
 export async function getAssignedScannerEvents(uid: string): Promise<Array<{ id: string; title: string; startsAt?: Date }>> {
-  const events = await getDocs(query(collection(db, 'events'), where(`team.${uid}`, '==', 'scanner')))
-  return events.docs.map((event) => ({
+  const eventsRef = collection(db, 'events')
+  const [assigned, owned] = await Promise.all([
+    getDocs(query(eventsRef, where(`team.${uid}`, '==', 'scanner'))),
+    getDocs(query(eventsRef, where('organizerId', '==', uid))),
+  ])
+  const uniqueEvents = new Map([...assigned.docs, ...owned.docs].map((event) => [event.id, event]))
+  return [...uniqueEvents.values()].map((event) => ({
     id: event.id,
-    title: String(event.data().title ?? event.id),
+    title: String(event.data().title ?? event.data().titre ?? event.id),
     startsAt: event.data().startsAt?.toDate?.(),
   })).sort((a, b) => (a.startsAt?.getTime() ?? 0) - (b.startsAt?.getTime() ?? 0))
 }

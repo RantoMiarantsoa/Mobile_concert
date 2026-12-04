@@ -32,7 +32,7 @@ try {
   const [orderAfterFirstPass, zoneAfterFirstPass, typeAfterFirstPass] = await Promise.all([
     orderRef.get(), eventRef.collection('zones').doc('zone').get(), eventRef.collection('ticketTypes').doc('type').get(),
   ])
-  assert.equal(orderAfterFirstPass.data().status, 'expiré')
+  assert.equal(orderAfterFirstPass.data().status, 'expirée')
   assert.equal(zoneAfterFirstPass.data().reserved, 0)
   assert.equal(typeAfterFirstPass.data().reserved, 0)
 
@@ -40,7 +40,7 @@ try {
   const [orderAfterSecondPass, zoneAfterSecondPass, typeAfterSecondPass] = await Promise.all([
     orderRef.get(), eventRef.collection('zones').doc('zone').get(), eventRef.collection('ticketTypes').doc('type').get(),
   ])
-  assert.equal(orderAfterSecondPass.data().status, 'expiré')
+  assert.equal(orderAfterSecondPass.data().status, 'expirée')
   assert.equal(zoneAfterSecondPass.data().reserved, 0, 'A repeat run must not free the same reservation twice')
   assert.equal(typeAfterSecondPass.data().reserved, 0, 'A repeat run must not free the same reservation twice')
   console.log('PASS: expired order released type and zone reservations exactly once.')
